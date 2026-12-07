@@ -37,7 +37,7 @@ export default function Base<T extends TUserType>({
         audio && !loading && (
           <div
             className={cn(
-              "-inset-1 from-yellow-400 via-fuchsia-500 to-violet-600 blur-xs absolute rounded-full bg-linear-to-tr transition-all duration-500",
+              "-inset-1 from-audio-ring-1 via-audio-ring-2 to-audio-ring-3 blur-xs absolute rounded-full bg-linear-to-tr transition-all duration-500",
               ringClasses[audio]
             )}
           />
