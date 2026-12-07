@@ -26,13 +26,15 @@ The reusable layers are **atoms**, **composed components**, and **blocks**. A re
 
 | Target | How a component consumes the shared theme |
 | --- | --- |
-| React | Expose roles as CSS custom properties such as `--primary` and `--primary-foreground`, with appearance-specific values. |
-| GPUI | Use the existing TOML resolver and read the active roles through `cx.theme()` or `cx.palette()`. |
+| React | Generate the light and dark CSS custom properties and Tailwind bindings from the TOML files. Components use roles such as `bg-primary` and `text-primary-foreground`. The npm package includes the compiled stylesheet. |
+| GPUI | Resolve the same TOML files in Rust and read the active roles through `cx.theme()` or `cx.palette()`. |
 | React Native | Derive light and dark TypeScript or JavaScript color objects from the theme. Select the appearance once and pass role values to component styles. |
 | SwiftUI | Derive named asset colors or Swift theme values with light and dark variants. Use the same semantic names for fills, text, and gradient stops. |
 | WinUI 3 | Derive light and dark XAML theme brushes and bind them through `{ThemeResource}`. In a Windows contrast theme, preserve the roles and allow user-selected system brushes to supply their values. |
 
-GPUI already loads these files. React currently has separately authored CSS values, including a different dark primary, and the published site uses amber for its own navigation. The table describes the binding contract for new component work. When checking a platform binding, compare each role in both appearances with the resolved theme, including alpha and the order of gradient stops. [GPUI color resolver](gpui/crates/corpora-ui/src/foundations/color.rs) · [Current React stylesheet](react/src/assets/css/theme.css) · [Site styles](react/src/app.css)
+Keep the semantic name across toolkits. The TOML role `bubble-sender-foreground` is CSS `--bubble-sender-foreground`, Tailwind `text-bubble-sender-foreground`, and Rust `bubble_sender_foreground`. A palette step such as `indigo.500` maps to `--color-indigo-500`. Ordered groups use one-based CSS names such as `--chart-1` and `--brand-exegia-2`. The `shadow` color is exposed as `--corpora-shadow` because Tailwind reserves `--shadow` for box-shadow geometry. Older chat names such as `--semantic-danger` alias the corresponding shared role, `destructive` in this case. [GPUI color resolver](gpui/crates/corpora-ui/src/foundations/color.rs) · [React token integration in PR #224](https://github.com/exegia/corpora-ui/pull/224)
+
+With the React integration in PR #224, development startup and both production builds regenerate the CSS. After a TOML edit, run `bun run colors` from `react/` and include the regenerated stylesheet. Run `bun test scripts/generate-colors.test.ts` there to catch drift. When checking a platform binding, compare each role in both appearances, including opacity and the order of gradient stops. The docs site uses its own amber navigation and focus tokens, while component previews use the shared roles. [Site styles](react/src/app.css)
 
 ### Surfaces and boundaries
 
@@ -44,7 +46,8 @@ GPUI already loads these files. React currently has separately authored CSS valu
 | Muted / muted foreground | Mist `#F5F5F5` / gray `#737373` | Graphite `#262626` / silver `#A1A1A1` | Wells and subdued regions use the fill. Descriptions, captions, and metadata use the ink. |
 | Accent / accent foreground | Mist `#F5F5F5` / charcoal `#171717` | Graphite `#262626` / chalk `#FAFAFA` | Neutral hover or selection, including a ghost button under the pointer. |
 | Border / input | Hairline gray `#E5E5E5` for both | White `#FFFFFF` at 10% / 15% | Separators and control boundaries. The stronger dark input edge helps trace a field. |
-| Ring | Silver `#A1A1A1` | Gray `#737373` | Base keyboard-focus color. The documentation theme supplies an amber override. |
+| Ring | Silver `#A1A1A1` | Gray `#737373` | Keyboard-focus color for components. Docs navigation uses its own amber focus role. |
+| Overlay | Black `#000000` at 5% | Black `#000000` at 20% | Scrim behind a dialog, drawer, or sheet. |
 | Inverted surface / ink | Deep zinc `#18181B` / chalk `#FAFAFA` | Zinc `#3F3F46` / chalk `#FAFAFA` | High-emphasis badges and inverted surfaces. |
 
 ### Actions, identity, and status
@@ -64,7 +67,7 @@ GPUI already loads these files. React currently has separately authored CSS valu
 | Success | Emerald `#00BC7D` in both modes | Deep emerald `#007A55` / mint `#00D492` |
 | Warning | Amber `#FE9A00` in both modes | Burnt amber `#BB4D00` / golden yellow `#FFB900` |
 
-Solid status badges pair the hue with white ink. Soft badges use a tint and a visible label. Outlined badges carry the meaning in their text. Charts have a separate five-step violet series progressing from pale lilac to deep violet (`#C4B4FF`, `#8E51FF`, `#7F22FE`, `#7008E7`, `#5D0EC0`). [Badge variants](react/src/components/ui/badge.tsx) · [Chart and status tokens](gpui/crates/corpora-ui/src/foundations/theme.toml)
+Solid status badges pair the hue with the shared `on-status` ink (white `#FFFFFF`). Soft badges use a tint and a visible label. Outlined badges carry the meaning in their text. Charts have a separate five-step violet series progressing from pale lilac to deep violet (`#C4B4FF`, `#8E51FF`, `#7F22FE`, `#7008E7`, `#5D0EC0`). [Badge variants](react/src/components/ui/badge.tsx) · [Chart and status tokens](gpui/crates/corpora-ui/src/foundations/theme.toml)
 
 ## 3. Typography Rules
 
