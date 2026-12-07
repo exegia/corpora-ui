@@ -142,6 +142,16 @@ describe("useAnchoredPopover · click", () => {
     await user.click(screen.getByText("gamma link"))
     expect(onLinkClick).toHaveBeenLastCalledWith(true)
     expect(await screen.findByText("term:gamma")).toBeTruthy()
+
+    await user.keyboard("[MetaLeft>]")
+    await user.click(screen.getByText("gamma link"))
+    await user.keyboard("[/MetaLeft]")
+    expect(onLinkClick).toHaveBeenLastCalledWith(false)
+    expect(screen.getByText("term:gamma")).toBeTruthy()
+
+    await user.click(screen.getByText("gamma link"))
+    expect(onLinkClick).toHaveBeenLastCalledWith(true)
+    await waitFor(() => expectAbsent("term:gamma"))
   })
 
   test("a modified click never opens", async () => {
@@ -191,7 +201,7 @@ function HoverHarness({ onOpenChange }: { onOpenChange?: TOpenChange }) {
 }
 
 describe("useAnchoredPopover · hover", () => {
-  test("opens after the delay and closes after leaving", async () => {
+  test("opens after the delay and closes on entering unmatched content", async () => {
     const user = userEvent.setup()
     const onOpenChange = mock<TOpenChange>(() => {})
     render(<HoverHarness onOpenChange={onOpenChange} />)
@@ -201,7 +211,7 @@ describe("useAnchoredPopover · hover", () => {
     expect(await screen.findByText("hover:alpha")).toBeTruthy()
     expect(onOpenChange).toHaveBeenLastCalledWith(true, "hover")
 
-    await user.unhover(screen.getByText("alpha"))
+    await user.hover(screen.getByText("plain"))
     await waitFor(() => expectAbsent("hover:alpha"))
     expect(onOpenChange).toHaveBeenLastCalledWith(false, "leave")
   })
