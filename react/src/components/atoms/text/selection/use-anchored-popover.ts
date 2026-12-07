@@ -204,6 +204,7 @@ export function useAnchoredPopover<TPayload = unknown>(
       const matched = closestMatch(event.target, matchRef.current, view)
       if (!matched) return
       if (isOpen() && targetRef.current === matched) {
+        if (matched.closest("a[href]")) event.preventDefault()
         close("toggle")
         return
       }
@@ -248,9 +249,9 @@ export function useAnchoredPopover<TPayload = unknown>(
 
     const onPointerOver = (event: PointerEvent) => {
       pointer = { x: event.clientX, y: event.clientY }
-      clearTimeout(timers.current.close)
       const matched = closestMatch(event.target, matchRef.current, view)
       if (!matched) return
+      clearTimeout(timers.current.close)
       over = true
       if (isOpen() && targetRef.current === matched) return
       if (pendingTarget === matched) return
