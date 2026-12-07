@@ -40,6 +40,12 @@ per-instance roots keep focus/trigger state local. Shell/Scaffold retain
 their measurement/layout contexts and use the supplied store for panel and
 drawer atoms. Consumer atoms need no registration or additional provider.
 
+## Shared color tokens
+
+The [theme](../gpui/crates/corpora-ui/src/foundations/theme.toml) assigns semantic roles in light and dark appearances. The [palette](../gpui/crates/corpora-ui/src/foundations/palette.toml) defines their base colors. Both GPUI and React read these files. From `react/`, run `bun run colors` after editing either file and include the regenerated CSS in the change. Development startup and both production builds run the same generator. `bun test scripts/generate-colors.test.ts` checks for drift. The published npm stylesheet contains the result and can be used without Bun or the TOML files.
+
+Use the TOML role's kebab-case name in React. For example, `[colors.primary-foreground]` corresponds to CSS `--primary-foreground`, Tailwind `text-primary-foreground`, and the Rust field `primary_foreground`. Palette steps keep their scale and number (`indigo.500` becomes `--color-indigo-500`). Ordered groups use one-based CSS stops such as `--chart-1` and `--brand-exegia-2`. The `shadow` color uses `--corpora-shadow` because Tailwind uses `--shadow` for box-shadow geometry. Existing chat names such as `--semantic-danger` remain aliases of the shared roles.
+
 ## Layout
 
 ```text
@@ -86,3 +92,10 @@ registry to update.
 
 Set `SITE_URL` to the deployed site URL for production builds. Local builds
 use `http://localhost:3000`.
+
+Canonical navigation stores selection, expansion and section tabs in named
+Jotai atoms (`canonId`). Tree uses its existing `treeId` atoms and passes only
+rendering scope to recursive rows, without a feature context. Both use the
+store supplied to `ExegiaProvider`; Canon atoms and `useCanon` are exported
+from `@exegia/corpora-ui/state`. Named instances persist across remounts;
+release their definitions only after every consumer has unmounted.
