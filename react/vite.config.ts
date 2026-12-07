@@ -19,7 +19,7 @@ const localHttps = existsSync(tlsCertificate) && existsSync(tlsKey)
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    press({ basePath: "/" }),
+    press({ basePath: process.env.PAGES_BASE_PATH ?? "/" }),
     fumadocsMdx(),
     !localHttps && basicSsl(),
     tailwindcss(),
