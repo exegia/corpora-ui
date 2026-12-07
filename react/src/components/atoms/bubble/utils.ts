@@ -40,11 +40,11 @@ const defaultClasses =
 export const twBubbleMessageClasses: Record<TBubbleVariant, ClassValue> = {
   sender: cn(
     defaultClasses,
-    "bg-indigo-700 dark:bg-neutral-100 chat-bubble bubble-sender pl-6 pr-4 py-3 rounded-br-[8px] text-left text-background bezel-dim-b-2 bezel-dim-blur-3 bezel-dim/78 bezel-lit-blur-3 bezel-lit-t-2 bezel-lit/14 group-has-[+[data-continued]]/bubble:rounded-br-full has-[[data-slot=attachment]]:rounded-t-md has-[[data-slot=attachment]]:rounded-b-md dark:bezel-dim/11 dark:bezel-lit-blur-2 dark:bezel-lit/57"
+    "bg-bubble-sender chat-bubble bubble-sender pl-6 pr-4 py-3 rounded-br-[8px] text-left text-bubble-sender-foreground bezel-dim-b-2 bezel-dim-blur-3 bezel-dim/78 bezel-lit-blur-3 bezel-lit-t-2 bezel-lit/14 group-has-[+[data-continued]]/bubble:rounded-br-full has-[[data-slot=attachment]]:rounded-t-md has-[[data-slot=attachment]]:rounded-b-md dark:bezel-dim/11 dark:bezel-lit-blur-2 dark:bezel-lit/57"
   ),
   recipient: cn(
     defaultClasses,
-    "bg-neutral-100 dark:bg-neutral-800 chat-bubble bubble-recipient pl-4 pr-6 py-3 rounded-bl-[8px] text-right text-foreground bezel-dim-b-2 bezel-dim-blur-3 bezel-dim/11 bezel-lit-blur-2 bezel-lit-t-2 bezel-lit/57 group-has-[+[data-continued]]/bubble:rounded-bl-full has-[[data-slot=attachment]]:rounded-t-md has-[[data-slot=attachment]]:rounded-b-md dark:bezel-dim/78 dark:bezel-lit-blur-3 dark:bezel-lit/14"
+    "bg-bubble-recipient chat-bubble bubble-recipient pl-4 pr-6 py-3 rounded-bl-[8px] text-right text-bubble-recipient-foreground bezel-dim-b-2 bezel-dim-blur-3 bezel-dim/11 bezel-lit-blur-2 bezel-lit-t-2 bezel-lit/57 group-has-[+[data-continued]]/bubble:rounded-bl-full has-[[data-slot=attachment]]:rounded-t-md has-[[data-slot=attachment]]:rounded-b-md dark:bezel-dim/78 dark:bezel-lit-blur-3 dark:bezel-lit/14"
   ),
   ai: cn(defaultClasses, "text-sm leading-5 my-1 w-full text-foreground"),
 }

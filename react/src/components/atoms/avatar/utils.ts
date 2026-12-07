@@ -52,5 +52,5 @@ export const loaderSizes: Record<TAvatarSize, TAtomSize> = {
 export const statusClasses = {
   online: "bg-success",
   idle: "bg-warning",
-  offline: "bg-text-secondary",
+  offline: "bg-muted-foreground",
 }

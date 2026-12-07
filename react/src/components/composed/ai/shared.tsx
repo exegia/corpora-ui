@@ -19,7 +19,7 @@ export const accentSolid = cn(
 
 // The agent's own voice is violet: its badge, the suggestions disclosure and
 // the accepted mark on a suggestion card.
-export const agentText = "text-violet-600 dark:text-violet-400"
+export const agentText = "text-agent"
 
 export const ghostMuted = cn(
   "text-muted-foreground hover:text-foreground",
