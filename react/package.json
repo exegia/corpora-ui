@@ -285,10 +285,11 @@
     "dist-lib"
   ],
   "scripts": {
-    "dev": "fumapress dev -- --force",
-    "build": "tsc -b && fumapress build && bun run build:lib",
-    "build:docs": "fumapress build",
-    "build:lib": "vite build --config vite.lib.config.ts",
+    "colors": "bun scripts/generate-colors.ts",
+    "dev": "bun run colors && fumapress dev -- --force",
+    "build": "tsc -b && bun run build:docs && bun run build:lib",
+    "build:docs": "bun run colors && fumapress build",
+    "build:lib": "bun run colors && vite build --config vite.lib.config.ts",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "test": "bun test",

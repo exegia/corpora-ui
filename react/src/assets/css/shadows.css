@@ -2,21 +2,21 @@
 
 @utility shadow-bezel-dynamic-* {
   box-shadow:
-    inset 1.5px 3px 1.8px color-mix(in srgb, currentColor calc(--value(number) * 1%), white),
-    inset -1px -2px 2px color-mix(in srgb, currentColor calc(--value(number) * 1%), black);
+    inset 1.5px 3px 1.8px color-mix(in srgb, currentColor calc(--value(number) * 1%), var(--highlight)),
+    inset -1px -2px 2px color-mix(in srgb, currentColor calc(--value(number) * 1%), var(--corpora-shadow));
 }
 
 @utility shadow-bezel {
   /* Inherits light/dark ambient highlights automatically */
   box-shadow:
-    inset 1px 1px 4px rgb(255 255 255 / 0.7),
-    inset -2px -2px 3px rgb(0 0 0 / 0.05);
+    inset 1px 1px 4px color-mix(in srgb, var(--highlight) 70%, transparent),
+    inset -2px -2px 3px color-mix(in srgb, var(--corpora-shadow) 5%, transparent);
 }
 
 @utility shadow-debossed {
   box-shadow:
-    inset 2px 2px 4px rgb(0 0 0 / 0.25),
-    inset -1px -1px 2px rgb(255 255 255 / 0.7);
+    inset 2px 2px 4px color-mix(in srgb, var(--corpora-shadow) 25%, transparent),
+    inset -1px -1px 2px color-mix(in srgb, var(--highlight) 70%, transparent);
 }
 
 /* ── Inset bezel ─────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@
       var(--inset-shadow-lit-blur, 0)
       color-mix(
         in srgb,
-        var(--inset-shadow-lit-color, #fff)
+        var(--inset-shadow-lit-color, var(--highlight))
           calc(var(--inset-shadow-lit-alpha, 100) * 1%),
         transparent
       ),
@@ -54,7 +54,7 @@
       var(--inset-shadow-dim-blur, 0)
       color-mix(
         in srgb,
-        var(--inset-shadow-dim-color, #000)
+        var(--inset-shadow-dim-color, var(--corpora-shadow))
           calc(var(--inset-shadow-dim-alpha, 100) * 1%),
         transparent
       );
@@ -133,25 +133,25 @@
 @utility shadow-bubble-lit {
   /* Light surface: top highlight + bottom-right shading. */
   box-shadow:
-    inset 0 4px 2px rgb(255 255 255 / 1),
-    inset 1px -3px 6px rgb(0 0 0 / 0.42);
+    inset 0 4px 2px var(--highlight),
+    inset 1px -3px 6px color-mix(in srgb, var(--corpora-shadow) 42%, transparent);
 }
 
 @utility shadow-bubble-dim {
   /* Dark surface: soft drop + faint top sheen + bottom-left shading. */
   box-shadow:
-    0 4px 4px rgb(0 0 0 / 0.15),
+    0 4px 4px color-mix(in srgb, var(--corpora-shadow) 15%, transparent),
     inset 0 5px 3px rgb(252 252 252 / 0.08),
-    inset -1px -2px 5px rgb(0 0 0 / 0.54);
+    inset -1px -2px 5px color-mix(in srgb, var(--corpora-shadow) 54%, transparent);
 }
 
 @utility shadow-pill {
-  box-shadow: 0 4px 8px rgb(0 0 0 / 0.25);
+  box-shadow: 0 4px 8px color-mix(in srgb, var(--corpora-shadow) 25%, transparent);
 }
 
 @utility shadow-send {
   box-shadow:
     inset 0 2px 0 rgb(239 239 243 / 0.47),
-    0 1px 8px -4px rgb(0 0 0 / 1),
+    0 1px 8px -4px var(--corpora-shadow),
     inset 0 -2px 2px rgb(23 23 23 / 0.46);
 }
