@@ -21,15 +21,15 @@ export type TAuthAccent = "corpora" | "exegia";
  */
 export const authAccentVars: Record<TAuthAccent, Record<string, string>> = {
   corpora: {
-    "--auth-accent": "#E8B124",
+    "--auth-accent": "var(--brand-corpora)",
     "--auth-accent-image": "none",
-    "--auth-accent-foreground": "oklch(0.145 0 0)",
+    "--auth-accent-foreground": "var(--brand-corpora-foreground)",
   },
   exegia: {
-    "--auth-accent": "#3B0080",
+    "--auth-accent": "var(--brand-exegia-1)",
     "--auth-accent-image":
-      "linear-gradient(44deg in oklab, rgba(29,0,202,0.66) 3%, #3B0080 37%, rgba(36,0,72,0.86) 98%)",
-    "--auth-accent-foreground": "oklch(0.985 0 0)",
+      "linear-gradient(44deg in oklab, var(--brand-exegia-1) 3%, var(--brand-exegia-2) 98%)",
+    "--auth-accent-foreground": "var(--brand-exegia-foreground)",
   },
 };
 
