@@ -1,0 +1,9 @@
+1:I["847a2b1045ef",[],"Slot_UNSTABLE",1]
+2:I["2dd9a6bf4c04",[],"Link",1]
+3:I["79245c25971e",[],"PressProvider",1]
+4:I["1bcb044dc4e8",[],"ExegiaProvider",1]
+5:I["847a2b1045ef",[],"Children_UNSTABLE",1]
+6:I["16c5e792d2ee",[],"default",1]
+:HL["/corpora-ui/assets/app-CleZOMl8.css","stylesheet"]
+:HL["https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap","stylesheet"]
+0:{"route:/404":["$","$L1",null,{"id":"page:/404"}],"page:/404":["$","main",null,{"children":[["$","h1",null,{"children":"Page not found"}],["$","$L2",null,{"href":"/","children":"Back to home"}]]}],"root":["$","html",null,{"lang":"en","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","link",null,{"rel":"stylesheet","href":"/corpora-ui/assets/app-CleZOMl8.css"}],[["$","link",null,{"rel":"alternate","type":"application/rss+xml","href":"/corpora-ui/rss.xml"}],["$","link",null,{"rel":"preconnect","href":"https://fonts.googleapis.com"}],["$","link",null,{"rel":"preconnect","href":"https://fonts.gstatic.com","crossOrigin":""}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap","rel":"stylesheet"}]]]}],["$","body",null,{"data-version":"1.0","className":"flex flex-col min-h-screen","children":["$","$L3",null,{"children":["$","$L4",null,{"sound":true,"children":["$","$L5",null,{}]}],"search":{"enabled":true,"SearchDialog":"$6"}}]}]]}],"ROUTE":["/404",""],"IS_STATIC":true,"HAS404":true,"_buildId":"j55bhnu6","_etag:route:/404":1,"_etag:page:/404":1,"_etag:root":1}

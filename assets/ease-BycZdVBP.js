@@ -1,0 +1,1 @@
+var e=[.16,1,.3,1],t=[.77,0,.175,1],n=[.32,.72,0,1],r={type:`spring`,stiffness:500,damping:30,mass:.6},i={type:`spring`,stiffness:460,damping:30,mass:.55},a={type:`spring`,stiffness:360,damping:32,mass:.6},o={type:`spring`,stiffness:300,damping:20,mass:.5},s=[.23,1,.32,1];export{s as a,i as c,e as i,n,a as o,t as r,r as s,o as t};

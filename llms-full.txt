@@ -1,0 +1,4232 @@
+# Architecture (/architecture)
+
+
+
+
+
+<Mermaid
+  chart="`flowchart LR
+  subgraph Source[Source layers]
+    Atoms[src/components/ui<br/>Atoms]
+    Components[src/components/composed<br/>Components]
+    Blocks[src/components/blocks<br/>Blocks]
+    State[src/state<br/>Shared Jotai state]
+  end
+
+  Public[src/index.ts<br/>Public API]
+
+  Atoms --> Public
+  Components --> Public
+  Blocks --> Public
+  State --> Public
+
+  subgraph Docs[Live documentation]
+    Content[content/**/*.mdx<br/>Pages]
+    Stories[src/components/stories<br/>Component previews]
+    Demos[src/registry/demos<br/>Worked demos]
+    Meta[meta.json<br/>Sidebar order]
+    Fumapress[Fumapress]
+  end
+
+  Atoms -. documented by .-> Stories
+  Components -. documented by .-> Stories
+  Blocks -. documented by .-> Stories
+  Stories --> Content
+  Demos --> Content
+  Content --> Fumapress
+  Meta --> Fumapress
+  Fumapress --> Site[Documentation site]`"
+/>
+
+## Source layers [#source-layers]
+
+* `src/components/ui` — atoms.
+* `src/components/composed` — components.
+* `src/components/blocks` — blocks.
+* `src/state` — the shared Jotai store and provider.
+
+## State model [#state-model]
+
+Stateful components never add a second provider. They use instance-keyed Jotai atom families and expose read/write hooks from the same module:
+
+* `use<Feature>State(id)` reads the component state.
+* `use<Feature>Actions(id)` writes without subscribing to unrelated changes.
+* unnamed instances are dropped on unmount; explicit ids survive route changes.
+
+## Documentation model [#documentation-model]
+
+Fumapress renders `.md` and `.mdx` files in `content/` as pages. Frontmatter supplies titles and descriptions; `meta.json` controls sidebar ordering.
+
+* `content/atoms`, `content/composed`, and `content/blocks` own component documentation, usage guidance, and prop notes.
+* `src/components/stories/*.story.tsx` files define atom, composed-component, and block previews with TypeScript-derived prop controls.
+* `src/registry/demos` supplies larger worked examples for composed components and blocks.
+* `src/pages` is reserved for custom designs that need a React route.
+
+To document a component, add its MDX page and a story, then list the page in the category's `meta.json`. No TypeScript documentation registry is needed.
+
+
+# Accordion (/atoms/accordion)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Accordion, AccordionItem, AccordionTrigger, AccordionPanel } from "@exegia/corpora-ui/ui/accordion"
+
+function ComponentPreview({ multiple }: { multiple: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Accordion multiple={multiple}>
+      <AccordionItem value="sources"><AccordionTrigger>Which sources are included?</AccordionTrigger><AccordionPanel>Published editions and their annotations.</AccordionPanel></AccordionItem>
+      <AccordionItem value="export"><AccordionTrigger>Can I export a passage?</AccordionTrigger><AccordionPanel>Choose an export format from the passage menu.</AccordionPanel></AccordionItem>
+    </Accordion>
+    </div>
+  )
+}
+
+<ComponentPreview multiple={false} />
+```
+
+## API notes [#api-notes]
+
+`multiple` permits more than one expanded item. Use `defaultValue` for initial values or `value` with `onValueChange` for controlled state. Every item needs a stable `value`.
+
+
+# Alert dialog (/atoms/alert-dialog)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { AlertDialog, AlertDialogTrigger, AlertDialogPopup, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogClose } from "@exegia/corpora-ui/ui/alert-dialog"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <AlertDialog>
+      <AlertDialogTrigger render={<Button />} disabled={disabled}>Open alert dialog</AlertDialogTrigger>
+      <AlertDialogPopup><AlertDialogHeader><AlertDialogTitle>Review import</AlertDialogTitle><AlertDialogDescription>Review the selected documents before continuing.</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogClose render={<Button variant="outline" />}>Close</AlertDialogClose></AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`open` with `onOpenChange` controls visibility; `defaultOpen` sets initial state. Always include a title and description. Triggers and close controls accept `render` for button composition.
+
+
+# Alert (/atoms/alert)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Alert, AlertTitle, AlertDescription } from "@exegia/corpora-ui/ui/alert"
+
+function ComponentPreview({ variant }: { variant: "default" | "info" | "success" | "warning" | "error" }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Alert variant={variant}><AlertTitle>Import complete</AlertTitle><AlertDescription>Your documents are ready to review.</AlertDescription></Alert>
+    </div>
+  )
+}
+
+<ComponentPreview variant={"success"} />
+```
+
+## API notes [#api-notes]
+
+`variant` selects the semantic treatment: `default`, `info`, `success`, `warning`, or `error`. `AlertTitle`, `AlertDescription`, and `AlertAction` compose the content.
+
+
+# Autocomplete (/atoms/autocomplete)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Autocomplete, AutocompleteInput, AutocompletePopup, AutocompleteList, AutocompleteItem, AutocompleteEmpty } from "@exegia/corpora-ui/ui/autocomplete"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Autocomplete items={["Manuscripts", "Translations", "Commentaries"]}>
+      <AutocompleteInput aria-label="Collection" placeholder="Choose a collection" disabled={disabled} showClear />
+      <AutocompletePopup><AutocompleteEmpty>No collections found.</AutocompleteEmpty><AutocompleteList>{(item: string) => <AutocompleteItem key={item} value={item}>{item}</AutocompleteItem>}</AutocompleteList></AutocompletePopup>
+    </Autocomplete>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`items` supplies the searchable collection. The list render function receives each filtered item. `value` and `onValueChange` control text input. `showClear` and `showTrigger` expose input actions.
+
+
+# Avatar (/atoms/avatar)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/avatar`.
+
+```tsx
+import { Avatar } from "@exegia/corpora-ui"
+
+<Avatar
+  size="lg"
+  user={{ firstName: "John", lastName: "Doe", status: "online" }}
+/>
+```
+
+## API reference [#api-reference]
+
+| Prop    | Type                                  | Default | Description                                                                                                 |
+| ------- | ------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| user    | TUserType                             | —       | Identity: firstName/lastName drive the initials, avatarUrl the image, status the badge, verified the check. |
+| size    | "sm" \| "md" \| "lg" \| "xl" \| "xxl" | "sm"    | Disc size; the badge and its offset scale with it.                                                          |
+| loading | boolean                               | —       | Forces the skeleton with a dots loader, for when the identity itself is still being fetched.                |
+| audio   | "muted" \| "unmuted" \| "speaking"    | —       | Story ring — "speaking" spins it, "unmuted" holds it dim, "muted" fades it. Omitted, no ring.               |
+
+
+# Badge (/atoms/badge)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Badge } from "@exegia/corpora-ui/ui/badge"
+
+function ComponentPreview({ variant }: { variant: "default" | "outline" | "secondary" | "success" }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Badge variant={variant}>Published</Badge>
+    </div>
+  )
+}
+
+<ComponentPreview variant={"success"} />
+```
+
+## API notes [#api-notes]
+
+`variant` controls the semantic appearance. `size` controls density; `render` can replace the default span when a status is also a link.
+
+
+# Breadcrumb (/atoms/breadcrumb)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@exegia/corpora-ui/ui/breadcrumb"
+
+function ComponentPreview({ page }: { page: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Breadcrumb><BreadcrumbList>
+      <BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator />
+      <BreadcrumbItem><BreadcrumbPage>{page}</BreadcrumbPage></BreadcrumbItem>
+    </BreadcrumbList></Breadcrumb>
+    </div>
+  )
+}
+
+<ComponentPreview page={"Library"} />
+```
+
+## API notes [#api-notes]
+
+`BreadcrumbLink` accepts anchor props. Use `BreadcrumbPage` for the current location and `BreadcrumbSeparator` between items.
+
+
+# Bubble (/atoms/bubble)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+```tsx
+import { Bubble, User } from "@exegia/corpora-ui"
+
+;<User.Message
+  variant="info"
+  user={{
+    firstName: "Jenny",
+    lastName: "Hamilton",
+    role: "Editor",
+    direction: "sender",
+    description: "10 min ago",
+  }}
+  reactions={{
+    reactions: [
+      { id: "heart", emoji: "❤️", count: 4, reacted: true, label: "heart" },
+    ],
+    onToggle: toggleReaction,
+  }}
+  actions={
+    <Bubble.Actions>
+      <Button aria-label="Copy" size="icon-xs" variant="ghost">
+        <CopyIcon />
+      </Button>
+    </Bubble.Actions>
+  }
+>
+  Can you check whether ¶12 keeps the boundary?
+</User.Message>
+```
+
+`User.Message` composes the identity header and bubble surface. Set `user.direction` to `sender` or `recipient`; it controls both the identity order and message alignment. Headers reach the thread edge while messages retain their inset. `continued` hides the repeated header. Reactions and actions remain outside the message surface. Use the underlying `Bubble` slots for custom layouts or AI content.
+
+## API reference [#api-reference]
+
+Attachment-only children automatically render without bubble padding, background, bezel, or tail, including attachments inside fragments. Use `<Bubble.Message unstyled>` explicitly for custom attachment wrappers. For a message with both text and attachments, put the text in a normal `Bubble.Message` and the attachments in a separate unstyled one.
+
+| Prop             | Type                                 | Default     | Description                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------- | ------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| variant          | "ai" \| "sender" \| "recipient"      | "recipient" | Who the bubble belongs to. sender is right-aligned on a lit inverted surface with the bottom-right tail pinched, recipient is its dim mirror, ai renders chrome-less prose so generated output never masquerades as a person's message. Sub-components inherit the variant from context.                                                                                 |
+| continued        | boolean                              | false       | A follow-up in a run from the same author: tucks under the previous bubble. Render Bubble.Header on the first of the run only.                                                                                                                                                                                                                                           |
+| Bubble.Header    | children / HTML div props            | —           | Author row composed through children: name, avatar, time, and role badge. Use `User.Info` as a child for a full identity row. The sender variant mirrors the row.                                                                                                                                                                                                        |
+| Bubble.Message   | children                             | —           | The message surface, styled by the inherited variant.                                                                                                                                                                                                                                                                                                                    |
+| Bubble.Reactions | reactions / onToggle / onEmojiSelect | —           | Frosted reaction pill overlapping the bubble's bottom corner. Each chip carries aria-pressed, springs its emoji on toggle and rolls its count; onToggle(reaction, index) fires on click. The trailing add-reaction button opens a frimousse emoji picker in a frosted-glass popover — onEmojiSelect(\{ emoji, label }) fires on pick. Accepts children for custom chips. |
+| Bubble.Actions   | children                             | —           | role=toolbar row for per-message actions (copy, retry, …), hidden until the bubble is hovered or an action has focus. Compose with Button size=icon-xs.                                                                                                                                                                                                                  |
+
+
+# Button (/atoms/button)
+
+
+
+
+
+Use the controls to explore the `Button` atom's props, variants, and sizes.
+
+<Demo />
+
+## Props [#props]
+
+The Button supports multiple variants (`default`, `destructive`, `outline`, `secondary`, `ghost`, `link`), sizes (`default`, `sm`, `lg`, `xl`, `xs`, `icon`, `icon-sm`, `icon-lg`, `icon-xl`, `icon-xs`), states (`loading`, `disabled`), and a glass variant with its own styling options.
+
+### Variants [#variants]
+
+| Variant               | Description                                             |
+| --------------------- | ------------------------------------------------------- |
+| `default`             | Primary button with shadow and hover effects.           |
+| `destructive`         | Red destructive button for delete or dangerous actions. |
+| `destructive-outline` | Outlined destructive button.                            |
+| `outline`             | Standard outlined button.                               |
+| `secondary`           | Secondary button with a lighter background.             |
+| `ghost`               | Minimal hover-only button.                              |
+| `link`                | Underlined link-style button.                           |
+| `glass`               | Transparent glass effect; accepts `glassVariant`.       |
+
+### Size options [#size-options]
+
+| Size                                       | Description                                       |
+| ------------------------------------------ | ------------------------------------------------- |
+| `default`                                  | Standard size with padding.                       |
+| `sm`                                       | Small size with reduced padding.                  |
+| `lg`                                       | Large size with increased padding.                |
+| `xl`                                       | Extra-large size.                                 |
+| `xs`                                       | Extra-small size.                                 |
+| `icon`                                     | Standard icon-only size.                          |
+| `icon-sm`, `icon-lg`, `icon-xl`, `icon-xs` | Icon-only sizes matched to the text-button scale. |
+
+### Special variants [#special-variants]
+
+All glass finishes use `@samasante/liquid-glass`. The material sits inside the interactive element, preserving button sizing, focus, and link rendering. Chrome and Edge refract the live backdrop; Safari and Firefox retain frost, tint, and edge lighting.
+
+| Glass variant    | Description                             |
+| ---------------- | --------------------------------------- |
+| `clear`          | Light tint with edge lighting.          |
+| `frosted`        | Blurred background.                     |
+| `subtle`         | Minimal glass effect.                   |
+| `liquid`         | Stronger refraction with a light frost. |
+| `liquid-refract` | Refracting liquid effect; the default.  |
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/button`.
+
+```tsx
+import { Button } from "@exegia/corpora-ui"
+
+<Button variant="default">Default Button</Button>
+<Button variant="destructive">Delete</Button>
+<Button variant="outline">Outline</Button>
+<Button variant="secondary">Secondary</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="link">Link</Button>
+<Button variant="glass">Glass</Button>
+```
+
+## API reference [#api-reference]
+
+| Prop         | Type                                                                                                            | Default          | Description                                                                               |
+| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------- |
+| variant      | "default" \| "destructive" \| "destructive-outline" \| "outline" \| "secondary" \| "ghost" \| "link" \| "glass" | "default"        | Visual style of the button.                                                               |
+| glassVariant | "clear" \| "frosted" \| "subtle" \| "liquid" \| "liquid-refract"                                                | "liquid-refract" | Glass finish. Only accepted when variant is "glass".                                      |
+| sound        | boolean                                                                                                         | true             | Emit cuelume press/release sound attributes. Silent until the app calls bindSounds().     |
+| size         | "default" \| "sm" \| "lg" \| "xl" \| "xs" \| "icon" \| "icon-sm" \| "icon-lg" \| "icon-xl" \| "icon-xs"         | "default"        | Size of the button.                                                                       |
+| loading      | boolean                                                                                                         | false            | Shows a spinner (inline for text sizes, overlaid for icon sizes) and disables the button. |
+
+
+# Calendar (/atoms/calendar)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Calendar } from "@exegia/corpora-ui/ui/calendar"
+import { useState } from "react"
+
+function ComponentPreview({ showOutsideDays }: { showOutsideDays: boolean }) {
+  const [date, setDate] = useState<Date | undefined>()
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Calendar mode="single" selected={date} onSelect={setDate} showOutsideDays={showOutsideDays} />
+    </div>
+  )
+}
+
+<ComponentPreview showOutsideDays={true} />
+```
+
+## API notes [#api-notes]
+
+`mode` supports single, multiple, and range selection. Supply matching `selected` and `onSelect` values. `disabled` restricts selectable dates; `showOutsideDays` defaults to true.
+
+
+# Card (/atoms/card)
+
+
+
+
+
+Use the story controls to explore the `Card` atom's properties.
+
+<Preview />
+
+## Props [#props]
+
+The Card atom provides a structured surface with distinct sections:
+
+* **CardHeader**: Header section with title functionality
+* **CardPanel**: Main content area
+* **CardTitle**: Title component for the header
+* **Frame**: Optional muted wrapper for raising a card above a footer strip
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/card`.
+
+```tsx
+import { Card, CardHeader, CardPanel, CardTitle, Frame, FrameFooter } from "@exegia/corpora-ui"
+
+<Card>
+  <CardHeader><CardTitle>Title</CardTitle></CardHeader>
+  <CardPanel>Content</CardPanel>
+</Card>
+
+<Frame>
+  <Card>…</Card>
+  <FrameFooter>Fine print below the card.</FrameFooter>
+</Frame>
+```
+
+## Frame [#frame]
+
+<FrameDemo />
+
+
+# Checkbox group (/atoms/checkbox-group)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { CheckboxGroup } from "@exegia/corpora-ui/ui/checkbox-group"
+import { Checkbox } from "@exegia/corpora-ui/ui/checkbox"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <CheckboxGroup defaultValue={["text"]} disabled={disabled} aria-label="Export contents">
+      <label className="flex items-center gap-2"><Checkbox value="text" />Text</label>
+      <label className="flex items-center gap-2"><Checkbox value="notes" />Annotations</label>
+    </CheckboxGroup>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`value` and `defaultValue` contain the selected checkbox values. `onValueChange` receives the selection. `disabled` disables the group.
+
+
+# Checkbox (/atoms/checkbox)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/checkbox`.
+
+```tsx
+import { Checkbox } from "@exegia/corpora-ui"
+
+<Checkbox defaultChecked />
+```
+
+## API reference [#api-reference]
+
+| Prop          | Type    | Default | Description                                                           |
+| ------------- | ------- | ------- | --------------------------------------------------------------------- |
+| indeterminate | boolean | false   | Renders the mixed state.                                              |
+| sound         | boolean | true    | Emit the cuelume toggle cue. Silent until the app calls bindSounds(). |
+
+
+# Collapsible (/atoms/collapsible)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from "@exegia/corpora-ui/ui/collapsible"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Collapsible disabled={disabled}><CollapsibleTrigger>Show source details</CollapsibleTrigger><CollapsiblePanel><p className="py-3">The source edition includes editorial notes and a bibliography.</p></CollapsiblePanel></Collapsible>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`open` with `onOpenChange` controls visibility; `defaultOpen` sets the initial state. `disabled` prevents toggling.
+
+
+# Combobox (/atoms/combobox)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Combobox, ComboboxInput, ComboboxPopup, ComboboxList, ComboboxItem, ComboboxEmpty } from "@exegia/corpora-ui/ui/combobox"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Combobox items={["Manuscripts", "Translations", "Commentaries"]}>
+      <ComboboxInput aria-label="Collection" placeholder="Choose a collection" disabled={disabled} showClear />
+      <ComboboxPopup><ComboboxEmpty>No collections found.</ComboboxEmpty><ComboboxList>{(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}</ComboboxList></ComboboxPopup>
+    </Combobox>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`items` supplies the searchable collection. The list render function receives each filtered item. `value` and `onValueChange` control selection; `multiple` enables several selections. `showClear` and `showTrigger` expose input actions.
+
+
+# Command (/atoms/command)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Command, CommandInput, CommandList, CommandItem, CommandEmpty } from "@exegia/corpora-ui/ui/command"
+
+function ComponentPreview({ placeholder }: { placeholder: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Command items={["Open library", "Browse references", "View projects"]}>
+      <CommandInput aria-label="Find a command" placeholder={placeholder} />
+      <CommandEmpty>No commands found.</CommandEmpty>
+      <CommandList>{(item: string) => <CommandItem key={item} value={item}>{item}</CommandItem>}</CommandList>
+    </Command>
+    </div>
+  )
+}
+
+<ComponentPreview placeholder={"Find a command"} />
+```
+
+## API notes [#api-notes]
+
+`items` supplies searchable commands. Use `CommandList` with a render function and stable item values. For a modal palette, compose `CommandDialog`, `CommandDialogTrigger`, and `CommandDialogPopup` around the command.
+
+
+# Context menu (/atoms/context-menu)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { ContextMenu, ContextMenuTrigger, ContextMenuPopup, ContextMenuItem } from "@exegia/corpora-ui/ui/context-menu"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <ContextMenu><ContextMenuTrigger className="block rounded-lg border border-dashed p-8">Right-click this passage</ContextMenuTrigger>
+      <ContextMenuPopup><ContextMenuItem disabled={disabled}>Copy reference</ContextMenuItem><ContextMenuItem>View source</ContextMenuItem></ContextMenuPopup>
+    </ContextMenu>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`ContextMenuTrigger` defines the target. Items accept `onClick` and `disabled`. Compose checkbox, radio, or submenu exports for richer menus.
+
+
+# Dialog (/atoms/dialog)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Dialog, DialogTrigger, DialogPopup, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@exegia/corpora-ui/ui/dialog"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Dialog>
+      <DialogTrigger render={<Button />} disabled={disabled}>Open dialog</DialogTrigger>
+      <DialogPopup><DialogHeader><DialogTitle>Review import</DialogTitle><DialogDescription>Review the selected documents before continuing.</DialogDescription></DialogHeader>
+        <DialogFooter><DialogClose render={<Button variant="outline" />}>Close</DialogClose></DialogFooter>
+      </DialogPopup>
+    </Dialog>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`open` with `onOpenChange` controls visibility; `defaultOpen` sets initial state. Always include a title and description. Triggers and close controls accept `render` for button composition.
+
+
+# Drawer (/atoms/drawer)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Drawer, DrawerTrigger, DrawerPopup, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter, DrawerClose } from "@exegia/corpora-ui/ui/drawer"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Drawer>
+      <DrawerTrigger render={<Button />} disabled={disabled}>Open drawer</DrawerTrigger>
+      <DrawerPopup><DrawerHeader><DrawerTitle>Review import</DrawerTitle><DrawerDescription>Review the selected documents before continuing.</DrawerDescription></DrawerHeader>
+        <DrawerFooter><DrawerClose render={<Button variant="outline" />}>Close</DrawerClose></DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`open` with `onOpenChange` controls visibility; `defaultOpen` sets initial state. Always include a title and description. Triggers and close controls accept `render` for button composition. `position` on `Drawer` chooses the screen edge.
+
+
+# Empty (/atoms/empty)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent } from "@exegia/corpora-ui/ui/empty"
+
+function ComponentPreview({ title }: { title: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Empty><EmptyHeader><EmptyTitle>{title}</EmptyTitle><EmptyDescription>Add a document to begin exploring your collection.</EmptyDescription></EmptyHeader><EmptyContent><a className="underline" href="/atoms/input">Read the input guide</a></EmptyContent></Empty>
+    </div>
+  )
+}
+
+<ComponentPreview title={"No documents yet"} />
+```
+
+## API notes [#api-notes]
+
+`EmptyHeader` groups the title and explanation. `EmptyContent` holds actions; `EmptyMedia` supports an optional icon or illustration.
+
+
+# Field (/atoms/field)
+
+
+
+
+
+Use the story controls to explore the `Field` atom's properties.
+
+<FieldStory />
+
+## Props [#props]
+
+The Field atom wraps input controls with label, description and error states:
+
+### Basic structure [#basic-structure]
+
+* **FieldLabel**: Accessible label for the form field
+* **Input**: The actual input control
+* **FieldDescription**: Optional description text
+* **FieldError**: Error message display
+
+## Input [#input]
+
+The input example includes size, type, state, and styled or unstyled variant controls.
+
+## Label [#label]
+
+Labels stay paired with their input so the accessible relationship is visible in context.
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/field`.
+
+```tsx
+import { Field, FieldLabel, FieldDescription, Input } from "@exegia/corpora-ui"
+
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" />
+  <FieldDescription>We will never share your email.</FieldDescription>
+</Field>
+```
+
+## API reference [#api-reference]
+
+| Component | Prop       | Type                                  | Default     | Description                                         |
+| --------- | ---------- | ------------------------------------- | ----------- | --------------------------------------------------- |
+| `Field`   | `disabled` | `boolean`                             | `false`     | Disables the grouped field controls.                |
+| `Field`   | `invalid`  | `boolean`                             | `false`     | Exposes the invalid state to field children.        |
+| `Input`   | `size`     | `"sm" \| "default" \| "lg" \| number` | `"default"` | Controls the input height and padding.              |
+| `Input`   | `unstyled` | `boolean`                             | `false`     | Removes the styled wrapper for custom compositions. |
+| `Label`   | `sound`    | `boolean`                             | `false`     | Opts into the label hover cue.                      |
+
+
+# Fieldset (/atoms/fieldset)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Fieldset, FieldsetLegend } from "@exegia/corpora-ui/ui/fieldset"
+import { Checkbox } from "@exegia/corpora-ui/ui/checkbox"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Fieldset disabled={disabled}><FieldsetLegend>Notifications</FieldsetLegend><label className="flex items-center gap-2"><Checkbox defaultChecked />Email me about completed imports</label></Fieldset>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`disabled` disables descendants. `FieldsetLegend` names the group for assistive technology. Place independently labeled fields inside the group.
+
+
+# File icons (/atoms/file-icons)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+```tsx
+import { FileBadgeTei, FileWordmarkPdf } from "@exegia/corpora-ui"
+
+<FileBadgeTei />                         // 64×64, follows the app's dark class
+<FileBadgeTei size={96} />               // any size
+<FileWordmarkPdf title={null} />         // decorative: aria-hidden
+<div className="dark">
+  <FileBadgeTei />                       {/* dark artwork, regardless of theme */}
+</div>
+```
+
+## API reference [#api-reference]
+
+| Prop               | Type                     | Default         | Description                                                                                                                                                                                                                                                        |
+| ------------------ | ------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| size               | number \| string         | 64              | Rendered width and height.                                                                                                                                                                                                                                         |
+| title              | string \| null           | e.g. "TEI file" | Accessible name (role=img + aria-label). Pass null to mark the icon decorative — it becomes aria-hidden with role=presentation.                                                                                                                                    |
+| className / …props | SVGProps\<SVGSVGElement> | —               | Everything else is forwarded to the root \<svg>. Theme switching needs no props: the light layer is `dark:hidden`, the dark layer `hidden dark:inline`, so the artwork follows whatever drives the app's `dark` variant — scope a `dark` class to force one theme. |
+
+
+# Form (/atoms/form)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Form } from "@exegia/corpora-ui/ui/form"
+import { useState } from "react"
+import { Field, FieldLabel, FieldError } from "@exegia/corpora-ui/ui/field"
+import { Input } from "@exegia/corpora-ui/ui/input"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ placeholder }: { placeholder: string }) {
+  const [submitted, setSubmitted] = useState(false)
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Form onSubmit={(event) => { event.preventDefault(); setSubmitted(true) }} className="grid gap-4">
+      <Field name="email"><FieldLabel>Email</FieldLabel><Input type="email" required placeholder={placeholder} /><FieldError /></Field>
+      <Button type="submit">Validate</Button><p role="status">{submitted ? "Email accepted." : "Enter an email address to validate."}</p>
+    </Form>
+    </div>
+  )
+}
+
+<ComponentPreview placeholder={"you@example.com"} />
+```
+
+## API notes [#api-notes]
+
+`onSubmit` handles valid submissions; prevent the default browser navigation when handling client-side. `errors` supplies field errors keyed by name. Compose labeled `Field` controls for validation messages.
+
+
+# Frame (/atoms/frame)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Frame, FrameHeader, FrameTitle, FrameDescription, FramePanel } from "@exegia/corpora-ui/ui/frame"
+
+function ComponentPreview() {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Frame><FrameHeader><FrameTitle>Collection</FrameTitle><FrameDescription>Source documents</FrameDescription></FrameHeader><FramePanel>Review the documents in this collection.</FramePanel></Frame>
+    </div>
+  )
+}
+
+<ComponentPreview />
+```
+
+## API notes [#api-notes]
+
+`FrameHeader` holds a title and description. `FramePanel` contains the main content; `FrameFooter` holds supporting actions. Each part accepts `className`.
+
+
+# Group (/atoms/group)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Group, GroupSeparator } from "@exegia/corpora-ui/ui/group"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ orientation }: { orientation: "horizontal" | "vertical" }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Group orientation={orientation} aria-label="Document actions"><Button variant="outline">Preview</Button><GroupSeparator /><Button variant="outline">Download</Button></Group>
+    </div>
+  )
+}
+
+<ComponentPreview orientation={"horizontal"} />
+```
+
+## API notes [#api-notes]
+
+`orientation` is `horizontal` or `vertical`. `GroupSeparator` separates controls. This is visual grouping; use Toolbar when arrow-key navigation is required.
+
+
+# Input Group (/atoms/input-group)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/input-group`.
+
+```tsx
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@exegia/corpora-ui"
+
+<InputGroup>
+  <InputGroupAddon>
+    <SearchIcon />
+  </InputGroupAddon>
+  <InputGroupInput placeholder="Search…" />
+</InputGroup>
+```
+
+
+# Input (/atoms/input)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Input } from "@exegia/corpora-ui/ui/input"
+
+function ComponentPreview() {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Input aria-label="Document title" placeholder="Document title" />
+    </div>
+  )
+}
+
+<ComponentPreview />
+```
+
+## API notes [#api-notes]
+
+`size` controls density. `disabled`, `required`, and native input props are forwarded. `className` styles the wrapper; use `nativeInput` when composing with a Base UI input primitive.
+
+
+# Keyboard shortcut (/atoms/kbd)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Kbd, KbdGroup } from "@exegia/corpora-ui/ui/kbd"
+
+function ComponentPreview({ shortcut }: { shortcut: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <KbdGroup><Kbd>⌘</Kbd><Kbd>{shortcut}</Kbd></KbdGroup>
+    </div>
+  )
+}
+
+<ComponentPreview shortcut={"K"} />
+```
+
+## API notes [#api-notes]
+
+`Kbd` displays one key. `KbdGroup` groups a chord. These elements describe a shortcut; they do not register keyboard listeners.
+
+
+# Label (/atoms/label)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Label } from "@exegia/corpora-ui/ui/label"
+import { Input } from "@exegia/corpora-ui/ui/input"
+
+function ComponentPreview() {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Label htmlFor="document-title">Document title</Label>
+      <Input id="document-title" placeholder="Enter a title" />
+    </div>
+  )
+}
+
+<ComponentPreview />
+```
+
+## API notes [#api-notes]
+
+Set `htmlFor` to the id of the associated input. Label every control with visible text.
+
+
+# Menu command (/atoms/menu-command)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+```tsx
+import { MenuCommand } from "@exegia/corpora-ui"
+
+<MenuCommand
+  items={[
+    {
+      id: "web",
+      label: "Web search",
+      description: "Real-time news",
+      icon: <Globe />,
+      trailing: "Connected",
+    },
+  ]}
+  onSelect={run}
+>
+  <Button size="icon-lg" aria-label="Attach">
+    +
+  </Button>
+</MenuCommand>
+```
+
+## API reference [#api-reference]
+
+| Prop             | Type                    | Default         | Description                                                                  |
+| ---------------- | ----------------------- | --------------- | ---------------------------------------------------------------------------- |
+| items (required) | IMenuCommandItem\[]     | —               | \{ id, label, description?, icon?, trailing?, href?, disabled?, onSelect? }. |
+| onSelect         | (item) => void          | —               | Fires after the row's own onSelect.                                          |
+| side / align     | Positioner side / align | "top" / "start" | MenuCommand only.                                                            |
+
+
+# Menu (/atoms/menu)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Menu, MenuTrigger, MenuPopup, MenuItem } from "@exegia/corpora-ui/ui/menu"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Menu><MenuTrigger render={<Button variant="outline" />}>Document actions</MenuTrigger><MenuPopup><MenuItem>Open source</MenuItem><MenuItem disabled={disabled}>Download text</MenuItem></MenuPopup></Menu>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`open` and `onOpenChange` control the root. `MenuPopup` accepts positioning props. Items support `disabled` and `onClick`; use `MenuLinkItem` for links.
+
+
+# Meter (/atoms/meter)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Meter, MeterLabel, MeterTrack, MeterIndicator, MeterValue } from "@exegia/corpora-ui/ui/meter"
+
+function ComponentPreview({ value }: { value: number }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Meter value={value}><div className="flex justify-between"><MeterLabel>Storage used</MeterLabel><MeterValue /></div><MeterTrack><MeterIndicator /></MeterTrack></Meter>
+    </div>
+  )
+}
+
+<ComponentPreview value={65} />
+```
+
+## API notes [#api-notes]
+
+`value` sets the current amount, with `min` and `max` defining the range. Use a meter for a measurement, rather than the progress of a task.
+
+
+# Number field (/atoms/number-field)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { NumberField, NumberFieldGroup, NumberFieldDecrement, NumberFieldInput, NumberFieldIncrement } from "@exegia/corpora-ui/ui/number-field"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <NumberField defaultValue={3} min={1} max={20} disabled={disabled}><NumberFieldGroup><NumberFieldDecrement aria-label="Fewer results" /><NumberFieldInput aria-label="Result count" /><NumberFieldIncrement aria-label="More results" /></NumberFieldGroup></NumberField>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`value` and `onValueChange` control the number. `defaultValue` initializes it. `min`, `max`, and `step` constrain changes. `size` adjusts the group density.
+
+
+# OTP Field (/atoms/otp-field)
+
+
+
+
+
+Use the story controls to explore the `OTPField` atom's properties.
+
+<Preview />
+
+## Props [#props]
+
+### Core functionality [#core-functionality]
+
+* **length**: Number of characters (default: 6)
+* **value / onValueChange**: Controlled component value and handler
+* **sound**: Audio cue per entered character (default: true)
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/otp-field`.
+
+```tsx
+import { OTPField, OTPFieldInput } from "@exegia/corpora-ui"
+
+<OTPField length={6}>
+  {Array.from({ length: 6 }, (_, i) => (
+    <OTPFieldInput key={i} />
+  ))}
+</OTPField>
+```
+
+## API reference [#api-reference]
+
+| Prop                  | Type                             | Default | Description                                                              |
+| --------------------- | -------------------------------- | ------- | ------------------------------------------------------------------------ |
+| length                | number                           | —       | Number of characters.                                                    |
+| value / onValueChange | string / (value: string) => void | —       | Controlled code value.                                                   |
+| sound                 | boolean                          | true    | Tick cue per entered character. Silent until the app calls bindSounds(). |
+
+
+# Pagination (/atoms/pagination)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext } from "@exegia/corpora-ui/ui/pagination"
+
+function ComponentPreview({ activePage }: { activePage: number }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Pagination><PaginationContent><PaginationItem><PaginationPrevious href="?page=1" /></PaginationItem>
+      {[1, 2, 3].map((page) => <PaginationItem key={page}><PaginationLink href={`?page=${page}`} isActive={page === activePage}>{page}</PaginationLink></PaginationItem>)}
+      <PaginationItem><PaginationNext href="?page=3" /></PaginationItem></PaginationContent></Pagination>
+    </div>
+  )
+}
+
+<ComponentPreview activePage={2} />
+```
+
+## API notes [#api-notes]
+
+`PaginationLink` accepts `href` and `isActive`. Previous and next links need their destination supplied by the application. Use `PaginationEllipsis` for skipped ranges.
+
+
+# Popover (/atoms/popover)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Popover, PopoverTrigger, PopoverPopup, PopoverTitle, PopoverDescription, PopoverClose } from "@exegia/corpora-ui/ui/popover"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ title }: { title: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Popover><PopoverTrigger render={<Button variant="outline" />}>Source information</PopoverTrigger><PopoverPopup><PopoverTitle>{title}</PopoverTitle><PopoverDescription>Includes bibliographic details and editorial notes.</PopoverDescription><PopoverClose render={<Button variant="ghost" />}>Close</PopoverClose></PopoverPopup></Popover>
+    </div>
+  )
+}
+
+<ComponentPreview title={"Source information"} />
+```
+
+## API notes [#api-notes]
+
+`open` and `onOpenChange` control visibility. `side`, `align`, and `sideOffset` on the popup adjust positioning. `PopoverContent` is an alias for `PopoverPopup`.
+
+
+# Preview card (/atoms/preview-card)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { PreviewCard, PreviewCardTrigger, PreviewCardPopup } from "@exegia/corpora-ui/ui/preview-card"
+
+function ComponentPreview({ description }: { description: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <PreviewCard><PreviewCardTrigger href="/atoms/reference" className="underline">Reference guide</PreviewCardTrigger><PreviewCardPopup>{description}</PreviewCardPopup></PreviewCard>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ description: "Create consistent references for books, chapters, and passages." }} />
+```
+
+## API notes [#api-notes]
+
+`PreviewCardTrigger` accepts link props. The popup accepts `align` and `sideOffset`. Keep essential information available outside hover content.
+
+
+# Progress (/atoms/progress)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Progress, ProgressLabel, ProgressTrack, ProgressIndicator, ProgressValue } from "@exegia/corpora-ui/ui/progress"
+
+function ComponentPreview({ value }: { value: number }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Progress value={value}><div className="flex justify-between"><ProgressLabel>Import progress</ProgressLabel><ProgressValue /></div><ProgressTrack><ProgressIndicator /></ProgressTrack></Progress>
+    </div>
+  )
+}
+
+<ComponentPreview value={65} />
+```
+
+## API notes [#api-notes]
+
+`value` sets the current amount, with `min` and `max` defining the range. Use `null` for indeterminate progress.
+
+
+# Radio group (/atoms/radio-group)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { RadioGroup, Radio } from "@exegia/corpora-ui/ui/radio-group"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <RadioGroup defaultValue="text" disabled={disabled} aria-label="Export format"><label className="flex items-center gap-2"><Radio value="text" />Plain text</label><label className="flex items-center gap-2"><Radio value="json" />JSON</label></RadioGroup>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ disabled: false }} />
+```
+
+## API notes [#api-notes]
+
+`value` and `onValueChange` control the selected option. `defaultValue` initializes it. Each `Radio` needs a distinct value and a visible label.
+
+
+# Reference (/atoms/reference)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+```tsx
+import { Reference } from "@exegia/corpora-ui"
+
+<Reference href="/corpus/iliad/1.12" preview={passage}>
+  Iliad 1.12
+</Reference>
+```
+
+## API reference [#api-reference]
+
+| Prop    | Type      | Default | Description                                                             |
+| ------- | --------- | ------- | ----------------------------------------------------------------------- |
+| href    | string    | —       | Renders the chip as a link.                                             |
+| preview | ReactNode | —       | The passage, shown in a PreviewCard on hover / focus. Omitted, no card. |
+
+
+# Scroll area (/atoms/scroll-area)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { ScrollArea } from "@exegia/corpora-ui/ui/scroll-area"
+
+function ComponentPreview({ count }: { count: number }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <ScrollArea className="h-48 rounded-lg border"><div className="space-y-3 p-4">{Array.from({ length: count }, (_, index) => <p key={index}>Passage {index + 1}</p>)}</div></ScrollArea>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ count: 20 }} />
+```
+
+## API notes [#api-notes]
+
+Set a bounded height or width with `className` so overflow can occur. `ScrollBar` is available for composing scrollbars with the primitive viewport.
+
+
+# Select (/atoms/select)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Select, SelectTrigger, SelectValue, SelectPopup, SelectItem } from "@exegia/corpora-ui/ui/select"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Select defaultValue="text" disabled={disabled}><SelectTrigger aria-label="Export format"><SelectValue /></SelectTrigger><SelectPopup><SelectItem value="text">Plain text</SelectItem><SelectItem value="json">JSON</SelectItem></SelectPopup></Select>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ disabled: false }} />
+```
+
+## API notes [#api-notes]
+
+`value` and `onValueChange` control selection. `defaultValue` initializes it. `disabled` disables the trigger; every item needs a stable value.
+
+
+# Separator (/atoms/separator)
+
+
+
+
+
+Use the story controls to explore the `Separator` atom's properties.
+
+<Preview />
+
+## Props [#props]
+
+### Orientation options [#orientation-options]
+
+* **horizontal**: Separates content horizontally (default).
+* **vertical**: Separates content vertically.
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/separator`.
+
+```tsx
+import { Separator } from "@exegia/corpora-ui"
+
+<Separator />
+<Separator orientation="vertical" />
+```
+
+## API reference [#api-reference]
+
+| Prop        | Type                       | Default      | Description                 |
+| ----------- | -------------------------- | ------------ | --------------------------- |
+| orientation | "horizontal" \| "vertical" | "horizontal" | Direction of the separator. |
+
+
+# Sheet (/atoms/sheet)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose } from "@exegia/corpora-ui/ui/sheet"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Sheet>
+      <SheetTrigger render={<Button />} disabled={disabled}>Open sheet</SheetTrigger>
+      <SheetContent><SheetHeader><SheetTitle>Review import</SheetTitle><SheetDescription>Review the selected documents before continuing.</SheetDescription></SheetHeader>
+        <SheetFooter><SheetClose render={<Button variant="outline" />}>Close</SheetClose></SheetFooter>
+      </SheetContent>
+    </Sheet>
+    </div>
+  )
+}
+
+<ComponentPreview disabled={false} />
+```
+
+## API notes [#api-notes]
+
+`open` with `onOpenChange` controls visibility; `defaultOpen` sets initial state. Always include a title and description. Triggers and close controls accept `render` for button composition. `side` on `SheetContent` chooses the screen edge.
+
+
+# Skeleton (/atoms/skeleton)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Skeleton } from "@exegia/corpora-ui/ui/skeleton"
+
+function ComponentPreview({ wide }: { wide: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <div role="status" aria-label="Loading document" className="space-y-3"><Skeleton className="h-6 w-40" /><Skeleton className={wide ? "h-4 w-72" : "h-4 w-48"} /><Skeleton className="h-4 w-56" /></div>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ wide: true }} />
+```
+
+## API notes [#api-notes]
+
+`className` sets dimensions and shape. Match the loaded layout and put an accessible loading label on the surrounding region.
+
+
+# Slider (/atoms/slider)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Slider, SliderValue } from "@exegia/corpora-ui/ui/slider"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Slider defaultValue={50} disabled={disabled} aria-label="Text size"><SliderValue /></Slider>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ disabled: false }} />
+```
+
+## API notes [#api-notes]
+
+`value` and `onValueChange` control a number or array of values. `min`, `max`, and `step` define the range. Supply an accessible name for the control.
+
+
+# Spinner (/atoms/spinner)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Spinner } from "@exegia/corpora-ui/ui/spinner"
+
+function ComponentPreview({ large }: { large: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Spinner className={large ? "size-8" : "size-5"} aria-label="Loading documents" />
+    </div>
+  )
+}
+
+<ComponentPreview {...{ large: false }} />
+```
+
+## API notes [#api-notes]
+
+`className` sets icon dimensions. `aria-label` describes what is loading; the component supplies `role="status"`.
+
+
+# Switch (/atoms/switch)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Switch } from "@exegia/corpora-ui/ui/switch"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <label className="flex items-center gap-3"><Switch disabled={disabled} defaultChecked />Show annotations</label>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ disabled: false }} />
+```
+
+## API notes [#api-notes]
+
+`checked` and `onCheckedChange` control state; `defaultChecked` initializes it. `disabled` prevents interaction. Always supply a visible label.
+
+
+# Table (/atoms/table)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Table, TableCaption, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@exegia/corpora-ui/ui/table"
+
+function ComponentPreview({ variant }: { variant: "default" | "card" }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Table variant={variant}><TableCaption>Available export formats</TableCaption><TableHeader><TableRow><TableHead>Format</TableHead><TableHead>Use</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>Plain text</TableCell><TableCell>Reading and quotation</TableCell></TableRow><TableRow><TableCell>JSON</TableCell><TableCell>Structured analysis</TableCell></TableRow></TableBody></Table>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ variant: "default" }} />
+```
+
+## API notes [#api-notes]
+
+`variant` chooses `default` or `card`. Use `TableHead` for headers, `TableCell` for values, and `TableCaption` to describe the table.
+
+
+# Tabs (/atoms/tabs)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Tabs, TabsList, TabsTab, TabsPanel } from "@exegia/corpora-ui/ui/tabs"
+
+function ComponentPreview({ variant }: { variant: "default" | "underline" }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Tabs defaultValue="text"><TabsList variant={variant}><TabsTab value="text">Text</TabsTab><TabsTab value="notes">Notes</TabsTab></TabsList><TabsPanel value="text">Read the selected passage.</TabsPanel><TabsPanel value="notes">Review the editorial annotations.</TabsPanel></Tabs>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ variant: "default" }} />
+```
+
+## API notes [#api-notes]
+
+`value` and `onValueChange` control the active tab; `defaultValue` initializes it. Match each tab and panel value. `TabsList` supports `default` and `underline` variants.
+
+
+# Text (/atoms/text)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+```tsx
+import { Text } from "@exegia/corpora-ui"
+import { TextClickPopover } from "@exegia/corpora-ui"
+
+<Text.Heading size="large">Corpus title</Text.Heading>
+<Text.Paragraph>Readable corpus prose belongs here.</Text.Paragraph>
+<Text.Root type="link" href="/activity">View activity</Text.Root>
+
+// Click-triggered popover — works for default (span), link and subscript
+<TextClickPopover type="subscript" popover={<p>Annotation</p>}>
+  Subscript note
+</TextClickPopover>
+```
+
+## API reference [#api-reference]
+
+| Prop      | Type                                                           | Default   | Description                                                               |
+| --------- | -------------------------------------------------------------- | --------- | ------------------------------------------------------------------------- |
+| type      | "default" \| "heading" \| "paragraph" \| "link" \| "subscript" | "default" | Selects the semantic element and its typography treatment.                |
+| size      | "small" \| "medium" \| "large" \| number                       | "medium"  | Uses the type scale, or accepts a pixel font size when numeric.           |
+| selection | string \| boolean                                              | —         | Adds a reader-selection treatment; a string is exposed as data-selection. |
+
+
+# Textarea (/atoms/textarea)
+
+
+
+
+
+Use the story controls to explore the `Textarea` atom's properties.
+
+<Preview />
+
+## Props [#props]
+
+### Basic functionality [#basic-functionality]
+
+* **placeholder**: Hint text shown when the field is empty
+* **disabled**: Disables the textarea
+* **value**: Current value (controlled component)
+
+## Usage [#usage]
+
+This UI module is also available from `@exegia/corpora-ui/ui/textarea`.
+
+```tsx
+import { Textarea } from "@exegia/corpora-ui"
+
+<Textarea placeholder="Add an annotation…" />
+<Textarea disabled placeholder="Disabled textarea" />
+```
+
+
+# Toast (/atoms/toast)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { toastManager } from "@exegia/corpora-ui/ui/toast"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ title }: { title: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Button onClick={() => toastManager.add({ title, description: "Your changes are available in the library.", type: "success" })}>Show toast</Button>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ title: "Document saved" }} />
+```
+
+## API notes [#api-notes]
+
+Mount `ExegiaProvider` once at the application root; it owns the toast infrastructure. `toastManager.add` accepts `title`, `description`, and a semantic `type`. Save the returned id to update or close a notification. Do not mount a second global `ToastProvider` inside that provider.
+
+
+# Toggle group (/atoms/toggle-group)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@exegia/corpora-ui/ui/toggle-group"
+
+function ComponentPreview({ multiple }: { multiple: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <ToggleGroup multiple={multiple} defaultValue={["bold"]} aria-label="Text formatting"><ToggleGroupItem value="bold">Bold</ToggleGroupItem><ToggleGroupItem value="italic">Italic</ToggleGroupItem></ToggleGroup>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ multiple: true }} />
+```
+
+## API notes [#api-notes]
+
+`value` and `defaultValue` are arrays of selected values. `multiple` allows several buttons to be pressed. `orientation`, `variant`, and `size` configure the group.
+
+
+# Toggle (/atoms/toggle)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Toggle } from "@exegia/corpora-ui/ui/toggle"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Toggle disabled={disabled} aria-label="Emphasize selection">Bold</Toggle>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ disabled: false }} />
+```
+
+## API notes [#api-notes]
+
+`pressed` and `onPressedChange` control state. `defaultPressed` initializes it. `variant` and `size` select the visual treatment.
+
+
+# Toolbar (/atoms/toolbar)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Toolbar, ToolbarGroup, ToolbarButton, ToolbarSeparator, ToolbarLink } from "@exegia/corpora-ui/ui/toolbar"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ disabled }: { disabled: boolean }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Toolbar aria-label="Document tools"><ToolbarGroup><ToolbarButton render={<Button variant="ghost" />} disabled={disabled}>Copy</ToolbarButton><ToolbarButton render={<Button variant="ghost" />}>Export</ToolbarButton></ToolbarGroup><ToolbarSeparator /><ToolbarLink href="/atoms/button">Button guide</ToolbarLink></Toolbar>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ disabled: false }} />
+```
+
+## API notes [#api-notes]
+
+`orientation` determines keyboard navigation. Compose `ToolbarGroup`, `ToolbarButton`, `ToolbarLink`, and `ToolbarInput` for controls. Buttons accept `render` to reuse library styling.
+
+
+# Tooltip (/atoms/tooltip)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipPopup } from "@exegia/corpora-ui/ui/tooltip"
+import { Button } from "@exegia/corpora-ui/ui/button"
+
+function ComponentPreview({ description }: { description: string }) {
+
+  return (
+    <div className="relative mx-auto w-full max-w-lg p-6">
+      <Tooltip><TooltipTrigger render={<Button variant="outline" />}>Export</TooltipTrigger><TooltipPopup>{description}</TooltipPopup></Tooltip>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ description: "Download this document" }} />
+```
+
+## API notes [#api-notes]
+
+`ExegiaProvider` supplies the tooltip provider. `Tooltip` owns local visibility. `TooltipPopup` supports positioning props. Keep required instructions in visible text.
+
+
+# Auth flow (/blocks/auth-flow)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Follow the connected authentication steps. Enter `111111` to pass the simulated verification.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { AuthFlowBlock } from "@exegia/corpora-ui"
+
+<AuthFlowBlock
+  onLogin={async ({ email, password }) => {
+    const outcome = await api.signIn(email, password)
+    return outcome.mfa
+      ? { verify: { identifier: email } }
+      : { user: outcome.user }
+  }}
+  onVerifyCode={async (code) => ({ user: await api.verify(code) })}
+  onRequestReset={({ email }) => api.sendResetLink(email)}
+/>
+
+// The flow lives in the store — drive or observe it from anywhere:
+//   useAuthFlowActions().goToStep("signup")
+//   useAuthSession().user
+```
+
+## API notes [#api-notes]
+
+| Prop                                                                                                                           | Type                                                                                     | Default                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flowId                                                                                                                         | <code>string</code>                                                                      | <code>"default"</code> | Which flow instance to orchestrate. A re-auth modal passes its own id and coexists with the main flow; `useAuthFlowActions(flowId)` drives the same instance from anywhere.                                                                                                                                                                                                                                                                                                                               |
+| onLogin / onSignup / onVerifyCode / onRequestReset / onUpdatePassword / onProviderSelect / onOnboardingComplete / onResendCode | <code>(data) => TAuthFlowDirective \| Promise\<TAuthFlowDirective\&gt</code>             | —                      | The API boundary, one handler per step submit. Resolve with a directive to move the flow: `&#123; user &#125;` completes it AND signs the session in (one atomic write), `&#123; verify: &#123; identifier &#125; &#125;` records the destination and moves to the code step, `&#123; step &#125;` navigates, and `void` stays put (the block shows its own success). Reject to render the block's own error state — the orchestrator never mirrors transients into the store.                            |
+| logo / accent / providers                                                                                                      | <code>ReactNode / TAuthAccent / TSocialProvider\[]</code>                                | —                      | Branding handed to every step's card; `providers` feeds the login and signup steps.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| steps / renderStep / success                                                                                                   | <code>IAuthFlowStepOverrides / (step, flow) => ReactNode \| undefined / ReactNode</code> | —                      | Escape hatches, in escalating order: `steps` merges prop overrides over the wiring of one block (`&#123; login: &#123; onSignup: undefined &#125; &#125;` unhooks a default navigation link), `renderStep` replaces a whole step's UI (return undefined to keep the default), and `success` swaps the built-in completion card (`successTitle` / `successDescription` retitle it instead). Navigation between steps (login ↔ signup, forgot password, back from verification) is pre-wired to `goToStep`. |
+
+
+# Chat (/blocks/chat)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Explore message exchanges, attachments and generated replies.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { AiPanel, GeneratedBlock, RecommendationCard } from "@exegia/corpora-ui"
+
+;<AiPanel
+  scope={{ kind: "passage", label: "a.1", range: "¶1–¶2" }}
+  thread={
+    <>
+      <GeneratedBlock content="The boundary is valid." />
+      <RecommendationCard
+        title="Fix the label mismatch"
+        description="Change label from paragraph to p on"
+        entity={{ name: "p-17" }}
+        onAccept={applyFix}
+      />
+    </>
+  }
+  composerProps={{
+    onSubmit: askContextFabric,
+    models: [
+      { id: "auto", label: "Auto" },
+      { id: "reasoning", label: "Reasoning" },
+    ],
+    onModelChange: setModel,
+    sources: [
+      {
+        id: "corpus",
+        label: "Corpus",
+        description: "Manuscripts and annotations",
+      },
+    ],
+    commands: [
+      {
+        id: "validate",
+        label: "/validate",
+        description: "Check the selected passage",
+      },
+    ],
+  }}
+/>
+```
+
+## API notes [#api-notes]
+
+| Prop                                | Type                                                            | Default | Description                                                                                                                                                                                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AiPanel                             | <code>scope / thread / composerProps / callbacks</code>         | —       | Full-height rail with no surface chrome or close affordance of its own — host it inside a container such as the shell's right panel. Keep data fetching, streaming and writes in the host application; the panel provides the stable focus order and layout. |
+| SelectionPopover                    | <code>"word" \| "node"</code>                                   | —       | One shell for word and node selections. Word details are preserved and both variants append exactly one Add to chat action (⌘J).                                                                                                                             |
+| ScopePicker                         | <code>word \| passage \| articulus \| quaestio \| corpus</code> | —       | Keyboard-operable listbox for the five corpus scope levels.                                                                                                                                                                                                  |
+| GeneratedBlock / RecommendationCard | <code>content and recommendation props</code>                   | —       | Thread blocks with persistent generated labeling, polite live-region streaming, and direct human-in-the-loop recommendation cards with Reject/Accept actions.                                                                                                |
+| Bubble                              | <code>variant="sender" \| "recipient", Header, Message</code>   | —       | The message atom: sender hugs the right edge, recipient carries attachments inline. Render Bubble.Header on the first message of a run and mark follow-ups `continued`.                                                                                      |
+
+### Prompt Bar composer [#prompt-bar-composer]
+
+The composer follows [Beautiful UI's Prompt Bar](https://www.beautifului.dev/#prompt-bar): a compact rounded row with attachments, message input, model selection, dictation, and send. Long drafts move above the controls and grow to a bounded height. Use `composerProps.shape="pill"` for the pill shape or `expanded` to keep the text above the controls.
+
+Type `@` to find configured `sources` or `/` to find `commands`. Arrow keys move through matches; Enter or Tab inserts a selection; Escape dismisses the menu. Enter sends, Shift+Enter inserts a new line, and ⌘/Ctrl+Enter still sends. While streaming, Send becomes Stop.
+
+`onSubmit(value, mode, attachments)` retains the existing contract. Local file attachments include a `file` object; the consuming app owns uploads. `model` / `onModelChange` support controlled model selection. Dictation starts only from the microphone button and uses the browser's speech recognition; unsupported browsers disable the control. Set `dictation={false}` to hide it.
+
+Files are classified as images, video, audio, or documents when selected. Keep the complete attachment object when rendering it in the thread: `<Attachment {...attachment} variant="default" removable={false} />` preserves its file, source URL, and preview metadata. Sent messages use the compact attachment chip with a hover/focus preview. The `preview` variant displays expanded content without a hover card. Wrap sent attachments in `<Bubble.Message unstyled>` to remove the surrounding bubble surface. Text and attachments can occupy separate message surfaces in the same `Bubble`.
+
+
+# Code Authentication (/blocks/code-auth)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Switch channels, code length and resend behavior, then enter a code to try verification.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import {
+  CodeAuthBlock,
+  useAuthFlow,
+  useAuthFlowActions,
+} from "@exegia/corpora-ui"
+
+<CodeAuthBlock channel="sms" destination="•••-1234" onVerify={verifyCode} />
+
+// From the shared auth flow: after beginVerification({ identifier, channel })
+// the flow exposes the identifier already masked (y•••@example.com, •••4567).
+const flow = useAuthFlow()
+const { complete } = useAuthFlowActions()
+
+{
+  flow.step === "verify-code" && (
+    <CodeAuthBlock
+      channel={flow.channel}
+      destination={flow.maskedIdentifier ?? undefined}
+      onVerify={async (code) => complete(await api.verify(code))}
+    />
+  )
+}
+```
+
+## API notes [#api-notes]
+
+| Prop          | Type                                     | Default              | Description                                                                                                                   |
+| ------------- | ---------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| logo          | <code>React.ReactNode</code>             | —                    | Brand mark rendered above the title. Omitted leaves no logo row at all.                                                       |
+| accent        | <code>"corpora" \| "exegia"</code>       | —                    | Brand accent for the primary action — corpora is a solid #E8B124, exegia a purple gradient. Omit to keep the default primary. |
+| channel       | <code>"email" \| "sms"</code>            | <code>"email"</code> | Where the code was sent; drives copy and icon.                                                                                |
+| length        | <code>number</code>                      | <code>6</code>       | Code length.                                                                                                                  |
+| autoSubmit    | <code>boolean</code>                     | <code>true</code>    | Verify as soon as all digits are entered.                                                                                     |
+| resendSeconds | <code>number</code>                      | <code>30</code>      | Countdown before resend becomes available.                                                                                    |
+| onVerify      | <code>(code) => Promise\<void\&gt</code> | —                    | Reject to shake, clear the code and show the error.                                                                           |
+
+
+# Forgot Password (/blocks/forgot-password)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Submit an email address to try the inbox confirmation or simulated error.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { ForgotPasswordBlock } from "@exegia/corpora-ui"
+
+<ForgotPasswordBlock onSubmit={({ email }) => sendResetLink(email)} />
+```
+
+## API notes [#api-notes]
+
+| Prop          | Type                                           | Default | Description                                                                                                                   |
+| ------------- | ---------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| logo          | <code>React.ReactNode</code>                   | —       | Brand mark rendered above the title. Omitted leaves no logo row at all.                                                       |
+| accent        | <code>"corpora" \| "exegia"</code>             | —       | Brand accent for the primary action — corpora is a solid #E8B124, exegia a purple gradient. Omit to keep the default primary. |
+| onSubmit      | <code>(\{ email }) => Promise\<void\&gt</code> | —       | Reject to surface the error state.                                                                                            |
+| onBackToLogin | <code>() => void</code>                        | —       | Footer back-link handler.                                                                                                     |
+
+
+# Blocks (/blocks)
+
+
+
+
+
+Explore live blocks below. Open a block to adjust its props and try worked examples. Navbar is planned and does not yet have an implementation.
+
+<BlocksGallery />
+
+
+# Linked accounts (/blocks/linked-accounts)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Connect and disconnect demo identities, and explore loading and error states.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { LinkedAccountsBlock } from "@exegia/corpora-ui"
+
+<LinkedAccountsBlock identities={identities} onLink={link} onUnlink={unlink} />
+```
+
+## API notes [#api-notes]
+
+| Prop              | Type                                               | Default                                     | Description                                                                                     |
+| ----------------- | -------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| identities        | <code>ILinkedIdentity\[]</code>                    | <code>\[]</code>                            | Identities attached to the account (\{ id, provider, email? }).                                 |
+| providers         | <code>TSocialProvider\[]</code>                    | <code>\["google", "apple", "github"]</code> | Connect candidates. Already-connected providers are filtered out.                               |
+| loading           | <code>boolean</code>                               | <code>false</code>                          | Shows the loading row instead of the list.                                                      |
+| onLink / onUnlink | <code>(provider \| id) => Promise\<void\&gt</code> | —                                           | Reject (or throw) to show the inline error. Unlink never fires for the last remaining identity. |
+
+
+# Login (/blocks/login)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Toggle social providers, branding and secondary actions. Submit the form to try success and error states.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { LoginBlock, useAuthFlow, useAuthFlowActions } from "@exegia/corpora-ui"
+
+<LoginBlock onSubmit={async ({ email, password }) => login(email, password)} />
+
+// Wired into the shared auth flow (needs <ExegiaProvider> at the root):
+// the block keeps the password local; the flow tracks which step shows and
+// what identifier is in flight, so CodeAuthBlock can pick it up masked.
+const flow = useAuthFlow()
+const { beginVerification, complete } = useAuthFlowActions()
+
+{
+  flow.step === "login" && (
+    <LoginBlock
+      onSubmit={async ({ email, password }) => {
+        const result = await login(email, password)
+        if (result.needsCode) beginVerification({ identifier: email })
+        else complete(result.user) // signs the session in — see useAuthSession()
+      }}
+    />
+  )
+}
+```
+
+## API notes [#api-notes]
+
+| Prop                                | Type                                     | Default                                     | Description                                                                                                                   |
+| ----------------------------------- | ---------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| logo                                | <code>React.ReactNode</code>             | —                                           | Brand mark rendered above the title. Omitted leaves no logo row at all.                                                       |
+| accent                              | <code>"corpora" \| "exegia"</code>       | —                                           | Brand accent for the primary action — corpora is a solid #E8B124, exegia a purple gradient. Omit to keep the default primary. |
+| providers                           | <code>TSocialProvider\[]</code>          | <code>\["google", "apple", "github"]</code> | Social providers; empty array hides the section.                                                                              |
+| showRememberMe / showForgotPassword | <code>boolean</code>                     | <code>true</code>                           | Toggle the secondary affordances.                                                                                             |
+| onSubmit                            | <code>(data) => Promise\<void\&gt</code> | —                                           | Reject (or throw) to show the shaking error state with the error message.                                                     |
+
+
+# Navbar (/blocks/navbar)
+
+
+
+This block is planned and does not yet have an implementation.
+
+
+# Onboarding (/blocks/onboarding)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Explore the configured steps, branding and completion states.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { OnboardingBlock } from "@exegia/corpora-ui"
+
+<OnboardingBlock steps={steps} onComplete={saveProfile} />
+```
+
+## API notes [#api-notes]
+
+| Prop               | Type                                               | Default                                 | Description                                                                                                                   |
+| ------------------ | -------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| steps              | <code>IOnboardingStepConfig\[]</code>              | <code>DEFAULT\_ONBOARDING\_STEPS</code> | Declared steps; each holds text, textarea, url, select and checkbox fields with optional required + validate rules.           |
+| logo               | <code>React.ReactNode</code>                       | —                                       | Brand mark rendered above the title. Omitted leaves no logo row at all.                                                       |
+| accent             | <code>"corpora" \| "exegia"</code>                 | —                                       | Brand accent for the primary action — corpora is a solid #E8B124, exegia a purple gradient. Omit to keep the default primary. |
+| onStepSubmit       | <code>(stepId, values) => Promise\<void\&gt</code> | —                                       | Fires per step. Reject (or throw) to keep the user on the step and show the error.                                            |
+| onComplete         | <code>(profile) => Promise\<void\&gt</code>        | —                                       | Fires once, after the final step is accepted, with the merged profile.                                                        |
+| showCompleteScreen | <code>boolean</code>                               | <code>true</code>                       | Brief success screen once onboarding completes. false renders nothing instead.                                                |
+
+`autoFocus` defaults to `true` and moves focus to step headings. Set it to `false` for embedded previews that should preserve the surrounding page’s focus.
+
+
+# Passkey manager (/blocks/passkey-manager)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Try registering, renaming and removing demo passkeys, or toggle loading and availability.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { PasskeyManagerBlock } from "@exegia/corpora-ui"
+
+<PasskeyManagerBlock
+  passkeys={passkeys}
+  onRegister={register}
+  onDelete={remove}
+/>
+```
+
+## API notes [#api-notes]
+
+| Prop                | Type                                                             | Default            | Description                                                                                                    |
+| ------------------- | ---------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| passkeys            | <code>IPasskeyRecord\[]</code>                                   | <code>\[]</code>   | The account's passkeys (\{ id, name?, createdAt?, lastUsedAt? }), newest first.                                |
+| available           | <code>boolean</code>                                             | <code>true</code>  | Whether this device can register passkeys. false swaps the panel for an explanation.                           |
+| loading             | <code>boolean</code>                                             | <code>false</code> | Shows the loading row instead of the list.                                                                     |
+| onRegister          | <code>() => Promise\<\{ cancelled?: boolean } \| void\&gt</code> | —                  | Reject (or throw) to show the error. Resolve with \{ cancelled: true } to return silently to idle.             |
+| onRename / onDelete | <code>(id, name?) => Promise\<void\&gt</code>                    | —                  | Rename is validated to 1-120 characters before it fires; delete only fires after the confirmation is accepted. |
+
+
+# Passkey sign-in (/blocks/passkey-sign-in)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Toggle availability and try the simulated sign-in outcomes.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { PasskeySignInBlock } from "@exegia/corpora-ui"
+
+<PasskeySignInBlock
+  available={capability.usable}
+  onSignIn={signInWithPasskey}
+/>
+```
+
+## API notes [#api-notes]
+
+| Prop         | Type                                                             | Default                               | Description                                                                                                               |
+| ------------ | ---------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| available    | <code>boolean</code>                                             | <code>true</code>                     | Whether this device can use passkeys. false renders nothing at all — a button guaranteed to fail is worse than no button. |
+| label        | <code>string</code>                                              | <code>"Sign in with a passkey"</code> | Button label.                                                                                                             |
+| onSignIn     | <code>() => Promise\<\{ cancelled?: boolean } \| void\&gt</code> | —                                     | Reject (or throw) to show the inline error. Resolve with \{ cancelled: true } to return silently to idle.                 |
+| fallbackHint | <code>React.ReactNode</code>                                     | —                                     | Shown under an error, pointing at the remaining sign-in methods.                                                          |
+
+
+# Profile card (/blocks/profile-card)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Switch presentation variants and identity options, then explore the profile actions.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { ProfileCardBlock, useAuthSession, useAuthSessionActions } from "@exegia/corpora-ui"
+
+// The signed-in IAuthUser from the shared session drops straight in, and
+// signOut clears the session and returns the auth flow to the login step.
+const { user } = useAuthSession()
+const { signOut } = useAuthSessionActions()
+
+<ProfileCardBlock
+  user={user ?? { name: "Jenny Hamilton", username: "@jennycodes", avatar: src }}
+  items={[
+    { type: "label", label: "Management" },
+    { id: "profile", label: "Profile", icon: <UserIcon />, onSelect: () => navigate("/profile") },
+    { type: "separator" },
+    { id: "sign-out", label: "Log out", icon: <LogOutIcon />, variant: "destructive", onSelect: signOut },
+  ]}
+/>
+```
+
+## API notes [#api-notes]
+
+| Prop                              | Type                                                       | Default                              | Description                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------- | ---------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| user (required)                   | <code>IProfileCardUser</code>                              | —                                    | Identity on the card (\{ name, username?, avatar?, initials?, presence? }). Initials fall back to the name's first and last word.                                                                                                                                                                                                          |
+| items                             | <code>TProfileCardItem\[]</code>                           | <code>defaultProfileCardItems</code> | The whole menu, flat: actions (\{ id, label, icon?, shortcut?, disabled?, variant?, onSelect? }) plus \{ type: “separator” } and \{ type: “label”, label } entries. Each run between separators becomes its own group, headed by the label inside it.                                                                                      |
+| onSelect                          | <code>() => void \| Promise\<void\&gt</code>               | —                                    | Per item. Returning a promise puts the card in its loading state until it settles; a rejection goes to onError.                                                                                                                                                                                                                            |
+| align / side / sideOffset         | <code>"center" \| "start" \| "end" / Side / number</code>  | <code>"center" / "bottom" / 8</code> | Menu placement relative to the card.                                                                                                                                                                                                                                                                                                       |
+| menuWidth                         | <code>"content" \| "card"</code>                           | <code>"content"</code>               | “content” sizes the menu to its items; “card” locks it to the trigger's width.                                                                                                                                                                                                                                                             |
+| variant                           | <code>"expanded" \| "collapsed"</code>                     | —                                    | collapsed folds the card to its avatar for an icon rail — name, handle and chevron animate to zero width, the avatar stays, title names the tile on hover, the accessible name is unchanged. Controlled when passed; unset, it follows the AnimatedPanel it sits in (a SidebarBlock footer folds with ⌘B on its own), else defaultVariant. |
+| defaultVariant / onVariantChange  | <code>"expanded" \| "collapsed" / (variant) => void</code> | <code>"expanded"</code>              | Uncontrolled start value, and the change report (fires for store-driven changes too).                                                                                                                                                                                                                                                      |
+| profileCardId                     | <code>string</code>                                        | —                                    | Names this card's slice of the Jotai store: useProfileCardState(id) reads variant / menuOpen / busy, useProfileCardActions(id) folds it or opens its menu from anywhere under ExegiaProvider. Unnamed cards key off useId and are dropped on unmount.                                                                                      |
+| presence                          | <code>"online" \| "idle" \| "offline"</code>               | —                                    | Presence badge on the avatar (presence overrides user.presence).                                                                                                                                                                                                                                                                           |
+| open / defaultOpen / onOpenChange | <code>boolean / boolean / (open, details) => void</code>   | —                                    | Control the menu, or observe it.                                                                                                                                                                                                                                                                                                           |
+| sound                             | <code>boolean</code>                                       | <code>true</code>                    | Press/release cues on the card plus open/close cues on the menu. Inert until the app calls bindSounds().                                                                                                                                                                                                                                   |
+
+
+# Scaffold (/blocks/scaffold)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Add and switch workspace panels, then open the inspector to explore the layout.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import {
+  Scaffold,
+  SCAFFOLD_PANEL_CAPACITY,
+  useScaffold,
+} from "@exegia/corpora-ui"
+
+function App() {
+  const scaffold = useScaffold()
+
+  return (
+    <Scaffold.Root {...scaffold.providerProps} className="h-svh">
+      <Scaffold.Sidebar>{/* icon buttons */}</Scaffold.Sidebar>
+      <Scaffold.Main>
+        <Scaffold.Actions
+          onAdd={panels.length < SCAFFOLD_PANEL_CAPACITY ? addPanel : undefined}
+        >
+          <Scaffold.Tab
+            key="draft"
+            onClose={panels.length > 1 ? close : undefined}
+          >
+            Draft
+          </Scaffold.Tab>
+        </Scaffold.Actions>
+        <Scaffold.Canvas>
+          <Scaffold.Panel
+            key="draft"
+            SecondaryPanel={<PromptBar />}
+            onSwap={swap}
+            onCloseSecondary={hidePromptBar}
+          >
+            <Editor />
+          </Scaffold.Panel>
+        </Scaffold.Canvas>
+        <Scaffold.Inspector>
+          <Details />
+        </Scaffold.Inspector>
+      </Scaffold.Main>
+    </Scaffold.Root>
+  )
+}
+
+// scaffold.toggleInspector() from anywhere — a rail icon, a shortcut.
+// Or skip the hook: name the instance and drive it by id, no controller held.
+//   <Scaffold.Root scaffoldId="workspace" />
+//   useScaffoldActions("workspace").toggleInspector()
+//   useScaffoldState("workspace").hiddenPanelIds
+```
+
+## API notes [#api-notes]
+
+| Prop                                                                             | Type                                                      | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root · scaffoldId / inspectorOpen / defaultInspectorOpen / onInspectorOpenChange | <code>string / boolean / boolean / (open) => void</code>  | —       | State lives in Jotai atom families keyed by `scaffoldId` — omit it and the root keys off `useId`, dropping its state on unmount; name it and the state outlives the component, with `useScaffoldState(id)` / `useScaffoldActions(id)` reading and driving it from anywhere (title-bar buttons, a command palette, shortcuts). `useScaffold().providerProps` carries an id for you. A controlled `inspectorOpen` stays the source of truth: store writes are gated off and actions report through `onInspectorOpenChange`. `inspectorWidth` (px, default 272) sizes the drawer and how far Actions slides aside.                                                                                                                                   |
+| Panel · id / SecondaryPanel / onSwap / onCloseSecondary                          | <code>string / ReactNode / () => void / () => void</code> | —       | `id` opts the panel into responsive hiding: each id'd panel keeps at least `SCAFFOLD_PANEL_MIN_WIDTH` (320px), and when the canvas can't grant every panel that width the scaffold hides panels (least-recently-activated first) until the rest fit — pair with a `Scaffold.Tab` carrying the matching `panelId`. `SecondaryPanel` renders the utility strip as its own card below the primary surface, with the seam menu between the two — a ⋯ toggle that morphs into Expand \| Swap \| Close. `onSwap` powers Swap: a layout morph trades the two cards; flip the slot content in the callback. `onCloseSecondary` powers Close — remove `SecondaryPanel` there. Panels themselves close from the Actions tabs, and flex to share the canvas. |
+| Actions · onAdd / children                                                       | <code>() => void / ReactNode</code>                       | —       | The pill cluster in the top-right (the design's panel context menu). `onAdd` powers the Add segment, which renders only while present — omit it once the canvas holds `SCAFFOLD_PANEL_CAPACITY` (3) panels. Children render before Add: one `Scaffold.Tab` per open panel, plus any extra segments.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Tab · children / panelId / onClose / closeLabel                                  | <code>ReactNode / string / () => void / string</code>     | —       | A panel's tab inside the Actions pill — its label plus a close button. With `panelId` (a `Scaffold.Panel`'s `id`) the tab fronts that panel's visibility: a hidden panel dims its tab behind an eye-off icon, and pressing the label toggles it — showing one past capacity hides the least-recently-activated panel in its place. Hovering the tab spotlights its panel — every other id'd panel fades to 0.35 opacity. The close button renders only while `onClose` is present; omit it on the last remaining panel's tab so at least one panel stays open. Key each tab — closes animate out of the pill.                                                                                                                                     |
+| Inspector · name / children                                                      | <code>string / ReactNode</code>                           | —       | Drawer content. Stays mounted and inert while closed so it can slide back out; opening also slides the Actions cluster leftward in step.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+### Resize and control panels from anywhere [#resize-and-control-panels-from-anywhere]
+
+The workspace uses `motion-panels` for column edges, secondary-panel seams, and the inspector edge. Arrow keys resize a focused separator; Shift uses larger steps, Enter collapses, and double-click resets. The last visible workspace panel remains available, and secondary panels collapse to their existing strip.
+
+Use stable panel IDs and a `scaffoldId` to share layout state under one `ExegiaProvider`:
+
+```tsx
+const actions = useScaffoldActions("workspace")
+const state = useScaffoldState("workspace")
+
+actions.resizePanel("editor", 480)
+actions.resizeSecondaryPanel("editor", 160)
+actions.setSecondaryExpanded("editor", true)
+actions.setPanelSwapped("editor", true)
+actions.resizeInspector(360)
+actions.toggleInspector()
+actions.togglePanel("editor")
+// state.panelLayouts and state.inspectorWidth retain the requested sizes.
+```
+
+Widths are constrained to the available workspace; hidden panels retain their layout when reopened. `reset()` clears saved panel sizes and expansion state too.
+
+
+# Shell (/blocks/shell)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Use the panel triggers to open and close the sidebar and inspector.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import {
+  ShellLayout,
+  useShellPanels,
+  useShellFitActions,
+} from "@exegia/corpora-ui"
+
+function App() {
+  const panels = useShellPanels({
+    shellId: "app-shell",
+    onPanelChange: (open, side) =>
+      console.log(side, open ? "expanded" : "collapsed"),
+  })
+
+  return (
+    <ShellLayout
+      {...panels.providerProps}
+      variant="web"
+      panels={{
+        right: {
+          id: "inspector",
+          name: "Inspector",
+          side: "right",
+          open: false,
+          component: <Inspector />,
+        },
+      }}
+    >
+      <Dashboard />
+    </ShellLayout>
+  )
+}
+
+// panels.openPanel("right", <Details item={item} />) — open the drawer with
+// dynamic content; it replaces the static panels entry until the next openPanel.
+// panels.toggle("right") from anywhere — a title-bar button, a shortcut.
+// panels.isNarrow / panels.panelWidth mirror the shell's own measurement.
+// Or by id, from any component under ExegiaProvider:
+const inspector = useShellFitActions("app-shell")
+inspector.resizePanel(480)
+```
+
+## API notes [#api-notes]
+
+| Prop                              | Type                                                                    | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| children                          | <code>React.ReactNode</code>                                            | —       | Main scrollable content rendered inside the inset panel.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| variant                           | <code>"web" \| "desktop"</code>                                         | —       | Desktop reserves room at the top for a native title bar; web does not.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| panels                            | <code>TPanelMap</code>                                                  | —       | Panel content keyed by side. `left` fills the collapsible icon rail, `right` fills the offcanvas drawer — it has no icon state, it is either fully shown or fully hidden. Each panel's own `open`/`defaultOpen` seeds its side's initial state, and its optional `trigger` node replaces the default icon inside that side's header trigger.                                                                                                                                                                                                                                                                                     |
+| open / defaultOpen / onOpenChange | <code>Partial\<Record\<Side, boolean>> ×2 / (open, side) => void</code> | —       | Side-keyed control of the panels — no per-side props. ⌘B toggles the left rail. Spread `useShellPanels().providerProps` instead of wiring them by hand.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| header / trailing                 | <code>React.ReactNode ×2</code>                                         | —       | `header` fills the middle of the shell's header row (breadcrumbs, search). `trailing` is pinned to the row's right edge, rendered just before the right panel's trigger — it stays flush right even when `header` is omitted or the panels are absent.                                                                                                                                                                                                                                                                                                                                                                           |
+| panelComponents                   | <code>Partial\<Record\<Side, ReactNode>\&gt</code>                      | —       | Dynamic content per side, normally filled by `useShellPanels().openPanel(side, component)` and delivered through `providerProps`. A side's entry wins over the static `panels` map's `component`, and sticks until the next `openPanel` replaces it — so one shell drawer can host whatever the app last opened into it.                                                                                                                                                                                                                                                                                                         |
+| shellId / defaultPanelWidth       | <code>string / number</code>                                            | —       | The shell measures itself (rail + body + panel floors plus gaps and padding vs. its container) and files the verdict in Jotai atoms under `shellId` — whether the secondary panel fits, its px width, its resize bounds. Name the id to read it anywhere below `ExegiaProvider` with `useShellFitState(id)` / drive it with `useShellFitActions(id)`, and to keep a dragged width across a route change. `defaultPanelWidth` seeds the panel's opening width instead of `--panel-width`. Column widths are CSS variables on the provider (`--sidebar-width`, `--panel-width`, `--inset-min-width`) — override them by restyling. |
+
+### Panel controls from anywhere [#panel-controls-from-anywhere]
+
+Panel resizing and folds use `motion-panels`; the shell keeps its existing surfaces and icon rail. Drag the sidebar or inspector edge, use arrow keys (Shift for larger steps), press Enter to collapse, or double-click to reset its width.
+
+Give the shell a stable `shellId`. Any component under the same `ExegiaProvider` can read and control that instance without being inside the shell:
+
+```tsx
+const panels = useShellPanels({ shellId: "app-shell" })
+panels.toggle("right")
+panels.openPanel("right", <Details />)
+panels.resizePanel(420)
+panels.resizeSidebar(280)
+// panels.open, panels.panelWidth, and panels.sidebarWidth reflect the shell.
+```
+
+Only spread `providerProps` at the shell's owning component. Remote consumers use the actions; they do not need another provider. Controlled open props still report changes through the owner's callbacks.
+
+### Responsive behavior [#responsive-behavior]
+
+The shell measures its own container, including embedded previews and split views. It reserves the main content's preferred width, shrinks the expanded sidebar down to `--sidebar-min-width` (180px), then folds it to the icon rail. When even the icon rail would crowd the content, it hides the rail and disables its expansion control. The content can then fill very narrow screens.
+
+The sidebar's requested width and open state are retained and restored when space returns. The inspector closes when it cannot fit alongside the content and sidebar. Read `useShellPanels({ shellId }).sidebar` or `useShellFitState(shellId).sidebar` for the effective `width`, `mode` (`expanded`, `icon`, or `hidden`), and `canExpand` flag.
+
+
+# Sidebar primitives (/blocks/sidebar-primitives)
+
+
+
+
+
+<Preview />
+
+## Usage [#usage]
+
+Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
+
+```tsx
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarTrigger } from "@exegia/corpora-ui/ui/sidebar"
+
+function ComponentPreview({ defaultOpen }: { defaultOpen: boolean }) {
+
+  return (
+    <div className="relative isolate mx-auto h-80 w-full overflow-hidden border [transform:translateZ(0)]">
+      <SidebarProvider defaultOpen={defaultOpen} className="min-h-72">
+      <Sidebar collapsible="icon" className="absolute"><SidebarHeader>Library</SidebarHeader><SidebarContent><SidebarMenu><SidebarMenuItem><SidebarMenuButton isActive>Documents</SidebarMenuButton></SidebarMenuItem><SidebarMenuItem><SidebarMenuButton>Collections</SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarContent></Sidebar>
+      <SidebarInset><div className="p-4"><SidebarTrigger /><p className="mt-4">Choose a collection from the navigation.</p></div></SidebarInset>
+    </SidebarProvider>
+    </div>
+  )
+}
+
+<ComponentPreview {...{ defaultOpen: true }} />
+```
+
+## API notes [#api-notes]
+
+`SidebarProvider` scopes open and mobile state for one sidebar. `defaultOpen` initializes it; `open` and `onOpenChange` make it controlled. `Sidebar` supports `collapsible="icon"`, `"offcanvas"`, or `"none"`. Use `SidebarTrigger` for an accessible toggle. This module is separate from the AI chat sidebar.
+
+
+# Signup (/blocks/signup)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Change the name, terms and password requirements, then try creating an account with either submit outcome.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { SignupBlock } from "@exegia/corpora-ui"
+
+<SignupBlock onSubmit={async (data) => createAccount(data)} />
+```
+
+## API notes [#api-notes]
+
+| Prop                                | Type                                              | Default           | Description                                                                                                                                                                               |
+| ----------------------------------- | ------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| logo                                | <code>React.ReactNode</code>                      | —                 | Brand mark rendered above the title. Omitted leaves no logo row at all.                                                                                                                   |
+| accent                              | <code>"corpora" \| "exegia"</code>                | —                 | Brand accent for the primary action — corpora is a solid #E8B124, exegia a purple gradient. Omit to keep the default primary.                                                             |
+| showNameField / showTerms           | <code>boolean</code>                              | <code>true</code> | Toggle the name field and terms checkbox.                                                                                                                                                 |
+| termsChecked / onTermsCheckedChange | <code>boolean / (checked: boolean) => void</code> | —                 | Control the terms checkbox from outside — an “I agree” action in your own terms dialog, say. Omit both to let the block own it; defaultTermsChecked sets the uncontrolled starting state. |
+| termsComponent                      | <code>React.ReactNode</code>                      | —                 | Replaces the built-in “terms” link inside the consent label — pass your own dialog trigger to render it inline instead of wiring onTerms.                                                 |
+| enforceStrongPassword               | <code>boolean</code>                              | <code>true</code> | Block submission until all password requirements pass.                                                                                                                                    |
+| onSubmit                            | <code>(data) => Promise\<void\&gt</code>          | —                 | Reject to surface the error state.                                                                                                                                                        |
+
+
+# Update password (/blocks/update-password)
+
+
+
+
+
+## Preview and props [#preview-and-props]
+
+Expand **Props** below the centered preview to change the component’s properties.
+
+<Preview />
+
+## Examples [#examples]
+
+Adjust password strength requirements and try matching or mismatched passwords.
+
+<Demo />
+
+## Usage [#usage]
+
+```tsx
+import { UpdatePasswordBlock } from "@exegia/corpora-ui"
+
+<UpdatePasswordBlock
+  onSubmit={async ({ password }) => updatePassword(password)}
+/>
+```
+
+## API notes [#api-notes]
+
+| Prop        | Type                                              | Default        | Description                                                                                                                   |
+| ----------- | ------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| logo        | <code>React.ReactNode</code>                      | —              | Brand mark rendered above the title. Omitted leaves no logo row at all.                                                       |
+| accent      | <code>"corpora" \| "exegia"</code>                | —              | Brand accent for the primary action — corpora is a solid #E8B124, exegia a purple gradient. Omit to keep the default primary. |
+| minStrength | <code>number</code>                               | <code>4</code> | Strength (0-4) the new password must reach before the confirm field is revealed. 0 disables the gate.                         |
+| onSubmit    | <code>(\{ password }) => Promise\<void\&gt</code> | —              | Reject (or throw) to show the error state with the error message.                                                             |
+| onDone      | <code>() => void</code>                           | —              | Adds a Continue link to the success panel. Omit to end on the panel.                                                          |
+
+
+# Attachment (/composed/attachment)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+The `default` variant opens a preview on hover or keyboard focus for every attachment type. Use it in the composer and in sent messages; sent chips omit the remove button. The `preview` variant displays expanded content directly, without another hover preview. Both use the shared `rounded-lg` radius.
+
+Pass the original `file` to let the component detect its type and create a local preview. Images display their content; videos show a frame and playback controls; audio has a player; text documents show an excerpt. PDFs use the browser's document viewer in the hover card. Unsupported formats show their file information. No file is uploaded automatically.
+
+For uploaded files, supply `src`. You can also supply a `thumbnail`, `previewText`, or custom `preview` for a document or link whose content needs a server-generated preview. Object URLs are released when the attachment unmounts or its file changes.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                | Type                                                                                                                      | Default        | Description                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| `kind` (required)                   | `"document" \| "image" \| "media" \| "text-selection" \| "chat-reply" \| "username-handle" \| "url-link"`                 | —              | Which attachment; picks the leading icon and the preview layout.                       |
+| `variant`                           | `"default" \| "preview"`                                                                                                  | `"default"`    | Compact chip with hover/focus preview, or expanded content without a hover preview.    |
+| `title / meta`                      | `ReactNode`                                                                                                               | —              | Primary and secondary chip lines.                                                      |
+| `onRemove / removable`              | `() => void / boolean`                                                                                                    | —              | The chip's ✕. Hidden when no handler is passed or removable is false.                  |
+| `file / src`                        | `File / string`                                                                                                           | —              | Original local file or uploaded content URL. Local files are classified automatically. |
+| `thumbnail / previewText / preview` | `string / string / ReactNode`                                                                                             | —              | Supplied thumbnail, document excerpt, or custom hover content.                         |
+| `mimeType`                          | `string`                                                                                                                  | File MIME type | Content type for a URL, e.g. `application/pdf` for a document preview.                 |
+| `kind props`                        | `src, poster, duration, audio, onPlay, quote, author, time, body, initials, domain, description, favicon, href, onAction` | —              | Accepted per kind; the union type rejects props that don't belong to the chosen kind.  |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { Attachment, Bubble } from "@exegia/corpora-ui"
+
+<Attachment kind="document" title="Iliad annotations.pdf" meta="PDF · 2.4 MB" onRemove={remove} />
+<Attachment kind="url-link" variant="preview" title="Exegia UI" domain="sketch.com" description="…" href="https://sketch.com" />
+
+// Preserve file and kind-specific props when moving a tray item into the thread.
+<Bubble variant="sender">
+  <Bubble.Message unstyled>
+    <Attachment {...attachment} variant="default" removable={false} />
+  </Bubble.Message>
+</Bubble>
+```
+
+
+# Chart (/composed/chart)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                       | Type                                                            | Default | Description                                                                                                                                    |
+| -------------------------- | --------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type` (required)          | `"pie" \| "area" \| "line" \| "bar"`                            | —       | Plot kind.                                                                                                                                     |
+| `data` (required)          | `{ label: string; [key]: number \| string \| null }[]`          | —       | One row per x label (or pie slice).                                                                                                            |
+| `series` (required)        | `{ key, label, color?, format? }[]`                             | —       | Keys to plot; colour defaults to the series token by position. Pie uses the first. `format` renders the value in the legend and hover tooltip. |
+| `title / subtitle / badge` | `ReactNode`                                                     | —       | Header row; badge defaults to the type name.                                                                                                   |
+| `reference`                | `Reference` props (`children`, `href?`, `preview?`, `onClick?`) | —       | Passage or Strong’s entry displayed as a reference pill instead of the type badge.                                                             |
+| `center`                   | `{ value, label? }`                                             | —       | Pie only: donut centre.                                                                                                                        |
+| `headerless / plotHeight`  | `boolean / number`                                              | —       | Bare plot for embedding (InsightCards).                                                                                                        |
+
+## Example [#example]
+
+The four plots show commentary entries per author for John 3:16 (pie), cumulative cross-reference links through John 3:14–18 (area), cross-reference counts per verse and testament (line), and tokens matching Strong’s G26 in selected Bible books (bar). Counts are illustrative fixtures; connect `data` to your own indexed corpus for research results.
+
+<Demo />
+
+```tsx
+import { Chart } from "@exegia/corpora-ui"
+
+;<Chart
+  type="bar"
+  title="Word occurrences by book"
+  subtitle="Illustrative counts · selected Bible books"
+  reference={{
+    children: "Strong’s G26",
+    preview: "Tokens matching the selected Strong’s entry, grouped by book.",
+  }}
+  data={[
+    { label: "Romans", occurrences: 14 },
+    { label: "1 Cor.", occurrences: 13 },
+    { label: "Eph.", occurrences: 9 },
+    { label: "1 John", occurrences: 18 },
+  ]}
+  series={[{ key: "occurrences", label: "Occurrences" }]}
+/>
+```
+
+## ECharts configuration [#echarts-configuration]
+
+The renderer uses vendored [EvilCharts ECharts components](https://github.com/legions-developer/evilcharts), with `echarts` as a runtime dependency. Existing imports and the four plot types remain supported. The default pie remains a donut; use `pie={{ innerRadius: 0 }}` for a solid pie.
+
+| Prop                         | Default                   | Behavior                                                                                                                                                                         |
+| ---------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`                    | `"default"`               | `stacked` and `percent` apply to area/bar; `horizontal` applies to bar; `donut` applies to pie. Other combinations use the default plot.                                         |
+| `renderer` / `animation`     | `"canvas"` / `true`       | Canvas or SVG rendering; animation also respects reduced motion.                                                                                                                 |
+| `loading` / `emptyContent`   | `false` / `"No data"`     | Loading skeleton or an empty-state message; loading hides the legend.                                                                                                            |
+| `showLegend` / `interactive` | `true` / `false`          | Show the accessible HTML legend; enable keyboard and pointer selection.                                                                                                          |
+| `grid` / `xAxis` / `yAxis`   | `true` / `true` / `false` | Cartesian grid and axes. Axis objects accept `label`, `tickFormatter`, and `hideDots`.                                                                                           |
+| `tooltip`                    | `true`                    | Boolean or `{ variant, roundness, cursor, position }`; defaults to `frosted-glass`; `default` provides a solid background. Tooltips preserve React labels and series formatters. |
+| `brush`                      | `false`                   | Cartesian zoom brush; accepts `height`, `formatLabel`, and `onChange({ startIndex, endIndex })`. Horizontal bars omit the brush.                                                 |
+| `curveType`                  | `"monotone"`              | Line/area interpolation, including `linear`, `smooth`, and `step`.                                                                                                               |
+| `pie`                        | —                         | Radius, angles, corner radius, padding and clickability settings.                                                                                                                |
+| `chartOptions`               | —                         | Advanced ECharts options, shallowly overriding generated options.                                                                                                                |
+
+Series accept `area`, `line`, and `bar` configuration objects. Area fills include `gradient`, `solid`, `dotted`, `lines`, `hatched`, and `none`. Bar styles include `default`, `gradient`, `hatched`, `duotone`, `stripped`, `blocks`, and `expandable`. Line settings include `strokeVariant`, `strokeWidth`, `glowing`, and `connectNulls`.
+
+```tsx
+<Chart
+  type="area"
+  variant="stacked"
+  data={data}
+  series={[
+    { key: "oldTestament", label: "Old Testament", area: { variant: "gradient" } },
+    { key: "newTestament", label: "New Testament", area: { variant: "hatched" } },
+  ]}
+  interactive
+  brush
+  plotHeight={260}
+/>
+```
+
+## State and methods [#state-and-methods]
+
+Give each chart a unique `chartId` to address it from another component under the same Jotai provider. Omit the ID for an isolated chart. `selectedKey` controls selection; `defaultSelectedKey` seeds uncontrolled selection. For pie charts, keys are row labels; for other charts, keys are series keys. Keys must be unique. `onSelectionChange` reports changes, and invalid keys are ignored.
+
+```tsx
+import { Chart, useChartActions, useChartState } from "@exegia/corpora-ui"
+
+function SelectionControls() {
+  const { selectedKey } = useChartState("research")
+  const chart = useChartActions("research")
+  return <button onClick={chart.clearSelection}>Clear {selectedKey ?? "selection"}</button>
+}
+
+// Mount both under the same Jotai Provider.
+<Chart chartId="research" type="bar" data={data} series={series} interactive />
+```
+
+Actions expose `select(key)`, `toggle(key)`, `clearSelection()`, and `reset()` (restores the default selection). The same methods are exposed through a React `ref`. In controlled mode, actions request changes through `onSelectionChange`; the parent must update `selectedKey`.
+
+For narrow subscriptions, use `chartSelectedKeyAtom(chartId)`. `chartStateAtom`, `selectChartKeyAtom`, `toggleChartKeyAtom`, and `resetChartAtom` are also exported. Call `removeChartInstance(id)` after all consumers of a named chart unmount to release its cached atoms. Generated IDs are cleaned up automatically. Children can obtain the enclosing ID through `useChartContext()`.
+
+Implementation modules follow the scaffold structure: `chart-root`, `chart-plot`, `chart-legend`, `chart-tooltip`, `chart-atom`, `chart-context`, `use-chart`, `use-chart-state`, `type`, `constants`, and `utils`. The original `chat/chart` entry point remains compatible.
+
+## Consumer sizing and outer component [#consumer-sizing-and-outer-component]
+
+`width` and `height` size the **whole chart component**, including its header and legend. Numbers mean pixels; CSS lengths such as `"100%"`, `"28rem"`, and `"clamp(18rem, 50vh, 32rem)"` also work. Percentage heights require a parent with a defined height. Without sizing props, the compact defaults remain unchanged.
+
+When `height` (or `style.height`) is set, the plot fills the remaining space. `plotHeight` overrides that automatic fill and accepts CSS lengths too. `style` takes precedence over `width` and `height`; `className` remains available for responsive widths. A fixed outer height must leave enough room for the header, legend, and any children.
+
+Use the coss/Base UI `render` prop to replace the outer element or supply your own component. It works with both the framed and `headerless` layouts. Custom components must forward their props, children, and DOM ref. The chart's own `ref` continues to expose selection actions.
+
+```tsx
+<Chart
+  type="bar"
+  data={data}
+  series={series}
+  width="100%"
+  height={360}
+  render={<section aria-label="Word occurrences" />}
+/>
+
+<Chart
+  type="pie"
+  data={data}
+  series={series}
+  headerless
+  width="100%"
+  plotHeight="12rem"
+  render={<MyChartSurface />}
+/>
+```
+
+
+# Code block (/composed/code-block)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                | Type                                   | Default | Description                 |
+| ----------------------------------- | -------------------------------------- | ------- | --------------------------- |
+| `code` (required)                   | `string`                               | —       | Source; split on newlines.  |
+| `filename`                          | `ReactNode`                            | —       | Header label.               |
+| `diff`                              | `{ type?: "add" \| "remove", text }[]` | —       | Enables the Diff view.      |
+| `view / defaultView / onViewChange` | `"code" \| "diff"`                     | —       | Controlled or uncontrolled. |
+| `onCopy`                            | `(code) => void`                       | —       | Copy button.                |
+| `keywords`                          | `string[]`                             | —       | Extra keywords to tint.     |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { CodeBlock } from "@exegia/corpora-ui"
+
+<CodeBlock filename="churn.ts" code={source} onCopy={copy} />
+```
+
+
+# Context cards (/composed/context-cards)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop               | Type                    | Default | Description                                 |
+| ------------------ | ----------------------- | ------- | ------------------------------------------- |
+| `cards` (required) | `IContextCard[]`        | —       | title, meta, snippet, file \{ name, type }. |
+| `header / count`   | `ReactNode`             | —       | Defaults to All chunks and cards.length.    |
+| `onOpen`           | `(card, index) => void` | —       | File pill click.                            |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { ContextCards } from "@exegia/corpora-ui"
+
+<ContextCards
+  count={32}
+  cards={[
+    {
+      title: "Vendor onboarding rule",
+      meta: "290 characters",
+      snippet: "…",
+      file: { name: "SOP.pdf", type: "PDF" },
+    },
+  ]}
+/>
+```
+
+
+# Emoji action bar (/composed/emoji-action-bar)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop            | Type                                | Default           | Description                                                                                                                                                                                                                                                                                                                        |
+| --------------- | ----------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onEmojiSelect` | `(emoji: { emoji, label }) => void` | —                 | Fires for both a quick reaction and a pick from the full picker, so a caller wires one handler.                                                                                                                                                                                                                                    |
+| `reactions`     | `readonly Emoji[]`                  | `QUICK_REACTIONS` | The quick row. frimousse cannot render a subset — EmojiPicker.Root exposes only columns/skinTone/locale/emojiVersion/emojibaseUrl/sticky, and its list is virtualized on fixed-height rows, so a fixed list is the only way to show just a few. It also costs no network request: the emoji CDN is fetched only if More is opened. |
+| `hideMore`      | `boolean`                           | `false`           | Drops the trailing More action, leaving the quick row only — nothing then loads emoji data at all.                                                                                                                                                                                                                                 |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { EmojiActionBar } from "@exegia/corpora-ui"
+
+<PopoverGlass glassVariant="frosted">
+  <EmojiActionBar onEmojiSelect={({ emoji, label }) => react(emoji, label)} />
+</PopoverGlass>
+```
+
+
+# Filter table (/composed/filter-table)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                      | Type                            | Default | Description                                     |
+| ------------------------- | ------------------------------- | ------- | ----------------------------------------------- |
+| `statuses` (required)     | `{ id, label, tone }[]`         | —       | Filter pills and status dot colours.            |
+| `columns` (required)      | `{ key, header, className? }[]` | —       | Table columns; the status column renders a dot. |
+| `rows` (required)         | `{ id, status, … }[]`           | —       | Rows; filtered by status.                       |
+| `filter / onFilterChange` | `string \| null`                | —       | Controlled filter; null is All.                 |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { FilterTable } from "@exegia/corpora-ui"
+
+<FilterTable statuses={statuses} columns={columns} rows={rows} />
+```
+
+
+# Flowchart (/composed/flowchart)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                          | Type                                                     | Default | Description                                                                                                                                                                                                                                                         |
+| --------------------------------------------- | -------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `steps`                                       | `TStepNode[]`                                            | —       | Cards to lay out: \{ id, row, x (0–1 centre), w, kind?: \{ label, hue }, name?, hue?, title?, caption?, image?, icon?, condition?, children? }. Content-agnostic: `image` fills the tile, `children` replaces the body. Defaults to the Trigger → If / Else sample. |
+| `edges`                                       | `TEdge[]`                                                | —       | Connectors \{ id, source, target, strokeWidth?, color? }. Defaults to a chain through steps in order.                                                                                                                                                               |
+| `height`                                      | `number`                                                 | —       | Canvas min-height. The canvas fills its parent and floors at the content height it loaded with, so zooming out or removing a card never collapses it.                                                                                                               |
+| `zoomable`                                    | `boolean`                                                | `false` | Ctrl / ⌘ + wheel and the +/− buttons scale the canvas (25–200%) about its centre with a 300ms ease. The world behind the frame is twice its size: drag empty canvas to pan, click it to clear the selection.                                                        |
+| `onEdgeRemove / onEdgeConnect / onEdgeChange` | `(id) / (edge) / (id, { strokeWidth?, color? }) => void` | —       | Enable connector editing: click a connector for a toolbar (widths, colours, disconnect) and drag either end handle towards another card — it snaps to the nearest anchor and previews the card before you release.                                                  |
+| `readOnly`                                    | `boolean`                                                | `false` | No drag, no add / remove buttons. Selection still works.                                                                                                                                                                                                            |
+| `onDrag`                                      | `(id, { dx, dy }) => void`                               | —       | A card was dragged; offset from its laid-out position.                                                                                                                                                                                                              |
+| `onAdd`                                       | `(id, side) => void`                                     | —       | "Add child" in the card's context menu (side is "bottom").                                                                                                                                                                                                          |
+| `onRemove`                                    | `(id) => void`                                           | —       | "Delete" in the context menu or Delete on a selected card. Opens an AlertDialog first when children would be orphaned.                                                                                                                                              |
+| `onRename / onDuplicate`                      | `(id, name) / (id) => void`                              | —       | Double-click the pill to rename (commits on blur or Enter with a toast); "Duplicate" copies the card to the right. The context menu also offers "Connect to…", which previews the hovered card and fires onEdgeConnect.                                             |
+| `className`                                   | `string`                                                 | —       | Extra classes on the canvas.                                                                                                                                                                                                                                        |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { Flowchart } from "@exegia/corpora-ui"
+
+<Flowchart.Root
+  steps={[
+    { id: "trigger", row: 0, x: 0.5, w: 300, kind: { label: "Trigger", hue: "#9a5cff" }, hue: "#9a5cff", title: "Iliad corpus loaded" },
+    { id: "text", row: 1, x: 0.5, w: 300, kind: { label: "Text node", hue: "#f09a2f" }, hue: "#f09a2f", title: "μῆνιν ἄειδε, θεά", caption: "Iliad 1.1 · 18 characters" },
+  ]}
+  edges={[{ id: "e1", source: "trigger", target: "text" }]}
+  zoomable
+  onAdd={(id, side) => …}
+  onRemove={(id) => …}
+/>
+```
+
+
+# Components (/composed)
+
+
+
+
+
+<Cards>
+  <Card icon="<Component />" title="Password Input" href="/composed/password-input">
+    Password field with a visibility toggle and animated strength meter.
+  </Card>
+
+  <Card icon="<Component />" title="Social Providers" href="/composed/social-providers">
+    Social authentication buttons in stacked or icon-row layouts.
+  </Card>
+
+  <Card icon="<Component />" title="Tree" href="/composed/tree">
+    Nested navigation, table-of-contents, icon-rail, and file-tree layouts.
+  </Card>
+
+  <Card icon="<Component />" title="Logo" href="/composed/logo">
+    Brand mark and wordmark lockup with collapsible variants.
+  </Card>
+
+  <Card icon="<Component />" title="User" href="/composed/user">
+    Identity rows and compact mention pills built on Avatar.
+  </Card>
+
+  <Card icon="<Component />" title="Verse" href="/composed/verse">
+    Corpus verse lines with references, spans, and note popovers.
+  </Card>
+
+  <Card icon="<Component />" title="Emoji action bar" href="/composed/emoji-action-bar">
+    Quick reactions with access to the full emoji picker.
+  </Card>
+
+  <Card icon="<Component />" title="Attachment" href="/composed/attachment">
+    Composer chips and message previews for documents, media, and corpus text.
+  </Card>
+
+  <Card icon="<Component />" title="Chart" href="/composed/chart">
+    Pie, area, line, and bar charts with titles and legends.
+  </Card>
+
+  <Card icon="<Component />" title="Markdown" href="/composed/markdown">
+    Rendered Markdown with Preview, Markup, copy, and expand controls.
+  </Card>
+
+  <Card icon="<Component />" title="Research answer" href="/composed/research-answer">
+    Answer card with source metadata and citation actions.
+  </Card>
+
+  <Card icon="<Component />" title="Streaming text" href="/composed/streaming-text">
+    Word-by-word answer reveal with inline source previews.
+  </Card>
+
+  <Card icon="<Component />" title="Recommendation card" href="/composed/recommendation-card">
+    Human-in-the-loop proposal with confidence and decision actions.
+  </Card>
+
+  <Card icon="<Component />" title="Context cards" href="/composed/context-cards">
+    Retrieved corpus chunks with snippets and source-file metadata.
+  </Card>
+
+  <Card icon="<Component />" title="Code block" href="/composed/code-block">
+    Code and diff views with copy, line numbers, and token tinting.
+  </Card>
+
+  <Card icon="<Component />" title="Filter table" href="/composed/filter-table">
+    Status filters over a compact data table.
+  </Card>
+
+  <Card icon="<Component />" title="Records table" href="/composed/records-table">
+    Selectable and sortable records with tags and connection strength.
+  </Card>
+
+  <Card icon="<Component />" title="Flowchart" href="/composed/flowchart">
+    Draggable corpus nodes joined by editable connectors.
+  </Card>
+
+  <Card icon="<Component />" title="Insight cards" href="/composed/insight-cards">
+    Paged summaries, statistics, trends, and follow-up prompts.
+  </Card>
+</Cards>
+
+
+# Insight cards (/composed/insight-cards)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                   | Type             | Default | Description                                                                                                                |
+| -------------------------------------- | ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `insights` (required)                  | `IInsight[]`     | —       | summary, stats (IStatProps\[]), snapshot \{ data, series }, allocation \{ label, value, initials, segments\[] }, followUp. |
+| `index / defaultIndex / onIndexChange` | `number`         | —       | Which insight is shown.                                                                                                    |
+| `onFollowUp`                           | `(text) => void` | —       | Follow-up pill.                                                                                                            |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { InsightCards, InsightEntity } from "@exegia/corpora-ui"
+
+<InsightCards insights={[{ summary: <>Worst performer in <InsightEntity>Creamery</InsightEntity>…</>, stats: [...], snapshot: { data, series } }]} />
+```
+
+
+# Logo (/composed/logo)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop              | Type               | Default  | Description                                                                                                                                         |
+| ----------------- | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name` (required) | `string`           | —        | Brand name. Labels the logo for AT (and the link, when href renders one), drives the default wordmark, and the monogram tile when no mark is given. |
+| `mark`            | `ReactNode`        | —        | Custom mark — an inline SVG sized to fill its box. Wins over src.                                                                                   |
+| `src`             | `string`           | —        | Image URL for the mark. Decorative — name labels the logo. Without mark or src, a monogram tile derived from name renders instead.                  |
+| `wordmark`        | `ReactNode`        | —        | Wordmark content. Defaults to name.                                                                                                                 |
+| `variant`         | `"full" \| "mark"` | `"full"` | mark folds the wordmark away (width, opacity, slight x) and hides it from AT; the root keeps the accessible name. Reduced-motion aware.             |
+| `href`            | `string`           | —        | Renders the lockup as an anchor named by name — the usual "mark goes home" affordance.                                                              |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { Logo } from "@exegia/corpora-ui"
+
+<Logo name="Corpora" href="/" mark={<BrandMark />} />
+<Logo name="Corpora" variant="mark" />  // icon rail: mark only
+```
+
+
+# Markdown (/composed/markdown)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                | Type                            | Default | Description                                                          |
+| ----------------------------------- | ------------------------------- | ------- | -------------------------------------------------------------------- |
+| `source` (required)                 | `string`                        | —       | Markdown text (headings, paragraphs, lists, inline and fenced code). |
+| `markdownId`                        | `string`                        | —       | Stable id for the view atom; unnamed cards use useId().              |
+| `view / defaultView / onViewChange` | `"preview" \| "markup"`         | —       | Controlled or uncontrolled pane.                                     |
+| `onCopy / onExpand`                 | `(source) => void / () => void` | —       | Header icon buttons.                                                 |
+| `bare`                              | `boolean`                       | `false` | Drop the card border.                                                |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { Markdown } from "@exegia/corpora-ui"
+
+<Markdown source={answer} onCopy={(md) => navigator.clipboard.writeText(md)} />
+```
+
+
+# Password Input (/composed/password-input)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop               | Type      | Default | Description                                                           |
+| ------------------ | --------- | ------- | --------------------------------------------------------------------- |
+| `visibilityToggle` | `boolean` | `true`  | Show the eye toggle button.                                           |
+| `showStrength`     | `boolean` | `false` | Show the animated strength meter and requirements.                    |
+| `sound`            | `boolean` | `true`  | Reveal/hide cues on the visibility toggle. Silent until bindSounds(). |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { PasswordInput } from "@exegia/corpora-ui"
+
+<PasswordInput showStrength autoComplete="new-password" />
+```
+
+
+# Recommendation card (/composed/recommendation-card)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+The collapsed header shows the title and state. Expand it to reveal the description, entity and lead-time pills, other options, and actions.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                    | Type                                                | Default  | Description                                                   |
+| --------------------------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------- |
+| `title / description` (required)        | `ReactNode`                                         | —        | Title in the header; description inside the collapsible body. |
+| `entity / descriptionSuffix / leadTime` | `{ name, initials?, src? } / ReactNode / ReactNode` | —        | Inline details within the collapsible description.            |
+| `options / onSelectOption`              | `IRecommendationOption[] / (index) => void`         | —        | Rows under Other options.                                     |
+| `confidence`                            | `"high" \| "medium" \| "low"`                       | `"high"` | Footer signal.                                                |
+| `onAccept / onAlternatives`             | `() => void`                                        | —        | Footer buttons.                                               |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { RecommendationCard } from "@exegia/corpora-ui"
+
+;<RecommendationCard
+  title="Validate the Iliad corpus before the walker runs?"
+  description="Check otype, oslots and the section features in"
+  entity={{ name: "Iliad · Homer corpus", initials: "I" }}
+  leadTime="2 min"
+  onAccept={accept}
+/>
+```
+
+
+# Records table (/composed/records-table)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                           | Type                  | Default | Description                                         |
+| ------------------------------ | --------------------- | ------- | --------------------------------------------------- |
+| `rows` (required)              | `IRecordsRow[]`       | —       | id, name, initial, tags, lastInteraction, strength. |
+| `selected / onSelectionChange` | `ReadonlySet<string>` | —       | Controlled selection.                               |
+| `onSortChange`                 | `(column) => void`    | —       | Header sort control; the design shows no direction. |
+| `maxTags`                      | `number`              | `2`     | Tags shown before +N.                               |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { RecordsTable } from "@exegia/corpora-ui"
+
+<RecordsTable rows={rows} onSortChange={sortBy} />
+```
+
+The selection and company columns stay pinned during horizontal scrolling. Set `stickyHeader` and constrain the height (for example, `className="max-h-64"`) to keep the header visible while scrolling vertically. Scrollbars are hidden; trackpad, wheel, touch, and keyboard scrolling remain available.
+
+
+# Research answer (/composed/research-answer)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                     | Type         | Default | Description                                                                         |
+| ---------------------------------------- | ------------ | ------- | ----------------------------------------------------------------------------------- |
+| `content` (required)                     | `ReactNode`  | —       | The answer.                                                                         |
+| `kicker / kickerSub`                     | `ReactNode`  | —       | Header row.                                                                         |
+| `source / date / authors`                | `ReactNode`  | —       | Meta columns; omitted ones are hidden.                                              |
+| `onCopyCitation / onShare / onAddToList` | `() => void` | —       | Actions. Add to list behaviour is not designed — the callback is all the card does. |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { ResearchAnswer } from "@exegia/corpora-ui"
+
+<ResearchAnswer
+  content="…"
+  source="Iliad · Homer corpus"
+  date="c. 750 BCE"
+  authors="Homer"
+  onCopyCitation={copy}
+/>
+```
+
+
+# Social Providers (/composed/social-providers)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop              | Type                                         | Default                         | Description                                          |
+| ----------------- | -------------------------------------------- | ------------------------------- | ---------------------------------------------------- |
+| `providers`       | `("google" \| "apple" \| "github" \| "x")[]` | `["google", "apple", "github"]` | Providers to render, in order.                       |
+| `action`          | `"login" \| "signup" \| "continue"`          | `"continue"`                    | Verb used in the button labels.                      |
+| `layout`          | `"stack" \| "row"`                           | `"stack"`                       | Full-width labeled buttons or an icon-only row.      |
+| `loadingProvider` | `TSocialProvider \| null`                    | `null`                          | Marks one provider as loading and disables the rest. |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { SocialProviders } from "@exegia/corpora-ui"
+
+<SocialProviders action="login" onSelect={(provider) => signIn(provider)} />
+```
+
+
+# Streaming text (/composed/streaming-text)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                    | Type                              | Default                        | Description                                                                                         |
+| ----------------------- | --------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `paragraphs` (required) | `(string \| TStreamingToken[])[]` | —                              | Each paragraph is words or tokens; `{ cite, title?, description?, href? }` renders an InlineSource. |
+| `streaming`             | `boolean`                         | `false`                        | Animate the reveal; reduced motion shows everything at once.                                        |
+| `wordMs`                | `number`                          | `--stream-gap` (60ms fallback) | Override the gap between revealed words in milliseconds.                                            |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { StreamingText } from "@exegia/corpora-ui"
+
+<StreamingText
+  streaming
+  paragraphs={[
+    "The Iliad opens with an invocation to the Muse.",
+    [{ cite: "Iliad 1.1", title: "Opening invocation" }],
+  ]}
+/>
+```
+
+
+# Tree (/composed/tree)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop             | Type                                                    | Default | Description                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`        | `"navigation" \| "toc" \| "sidebar" \| "files"`         | —       | navigation: app nav — 3-level data promotes the top level to collapsible section names. toc: top-level nodes are routes, deeper rows jump to #\{id} after select; parents expand from an overlay chevron. sidebar: single-level icon rail that fills its container; collapsing folds labels to icon tiles. files: compact explorer with rename, drag-and-drop and trailing actions. |
+| `items`          | `ITreeNode[]`                                           | —       | The tree data — id, label, icon, href (metadata for onNavigate; rows never render anchors, though toc rows below the route level still jump to #\{id} or a #hash href), badge, defaultOpen, children.                                                                                                                                                                               |
+| `activeId`       | `string`                                                | —       | id of the current entry, any depth. Marks the row aria-current and expands its collapsed ancestors.                                                                                                                                                                                                                                                                                 |
+| `onNavigate`     | `(node: ITreeNode) => void`                             | —       | Fires for every selection after the node's own onSelect. Rows are buttons, so this is the routing path — wire your router's navigate here. toc rows below the route level additionally jump to #\{id} after it fires.                                                                                                                                                               |
+| `collapsed`      | `boolean`                                               | `false` | sidebar only — folds rows to their leading icon; the label moves into aria-label and a hover/focus tooltip.                                                                                                                                                                                                                                                                         |
+| `onMove`         | `(id, parentId: string \| null, index: number) => void` | —       | files only — enables drag-and-drop. Reorder items yourself; the moveNode helper is exported.                                                                                                                                                                                                                                                                                        |
+| `onRename`       | `(id, label: string) => void`                           | —       | files only — enables inline rename (double-click or F2).                                                                                                                                                                                                                                                                                                                            |
+| `renderTrailing` | `(node: ITreeNode) => ReactNode`                        | —       | files only — row actions revealed on hover/focus, e.g. a menu or delete button. Rendered beside the row, not inside it, so the content may be interactive; the row reserves \~36px for it, and a wider slot overlaps the truncated label.                                                                                                                                           |
+| `sound`          | `boolean`                                               | `true`  | Expand/collapse cues. Silent until bindSounds().                                                                                                                                                                                                                                                                                                                                    |
+| `tree`           | `ITreeController`                                       | —       | A useTree() controller, in place of items and the handler props. Every behaviour — expand, collapse, select, rename, reorder, fold the rail — becomes callable from outside the component.                                                                                                                                                                                          |
+| `treeId`         | `string`                                                | —       | Names this instance in the shared store so useTreeState(id) / useTreeActions(id) can reach it from anywhere under ExegiaProvider. A named tree keeps its state across unmounts (a rail's fold survives a route change) — call removeTreeInstance(id) on teardown. Unnamed trees are dropped on unmount.                                                                             |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { Tree, useTree, useTreeActions, useTreeState } from "@exegia/corpora-ui"
+
+// Props form — the tree owns its state.
+<Tree
+  variant="navigation"
+  items={items}
+  activeId={pathnameId}
+  onNavigate={(node) => navigate(node.href!)}
+/>
+
+// Controller form — drive it from anywhere.
+const tree = useTree({ variant: "files", defaultItems: files })
+
+<Tree tree={tree} />
+<Button onClick={tree.collapseAll}>Collapse all</Button>
+<Button onClick={() => tree.startRename(tree.activeId!)}>Rename</Button>
+
+// By id — no controller to pass around. Needs <ExegiaProvider> at the root.
+<Tree variant="sidebar" treeId="app-nav" items={items} />
+
+// …anywhere else in the app:
+const nav = useTreeActions("app-nav")          // writes only, never re-renders
+const { collapsed } = useTreeState("app-nav")  // subscribes to the tree
+<Button onClick={nav.toggleCollapsed}>{collapsed ? "Expand" : "Fold"} rail</Button>
+```
+
+
+# User (/composed/user)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop              | Type                                 | Default     | Description                                                                                                                                       |
+| ----------------- | ------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user` (required) | `TUserType`                          | —           | The identity: firstName / lastName drive the name and initials, role the badge, avatarUrl the photo, status the presence dot, verified the check. |
+| `description`     | `string`                             | —           | Info only — muted secondary line under the name (a handle, a status, a timestamp).                                                                |
+| `size`            | `TAvatarSize`                        | `"default"` | Info only — avatar size for the row.                                                                                                              |
+| `direction`       | `"sender" \| "recipient"`            | `"sender"`  | Info only — sender mirrors the row so it reads inward from a sender bubble's edge.                                                                |
+| `audio`           | `"muted" \| "unmuted" \| "speaking"` | —           | Info only — story-style ring around the avatar for live voice states.                                                                             |
+
+## Example [#example]
+
+<Demo />
+
+User currently uses a source import; it is not exported from the package entry point.
+
+```tsx
+import User from "@/components/composed/user"
+
+// The identity row — also the default header content of Bubble.Header.
+<User.Info user={{ firstName: "Jenny", lastName: "Hamilton", role: "Admin" }} />
+
+// A compact mention chip.
+<User.Pill user={{ firstName: "jenny" }} />
+
+// Inside a chat bubble header:
+<Bubble.Header time="10 min ago" user={user} UserInfo={User.Info} />
+```
+
+
+# Verse (/composed/verse)
+
+
+
+
+
+
+
+## Preview [#preview]
+
+Use the controls to explore the component's props.
+
+<Preview />
+
+## Props [#props]
+
+| Prop                                    | Type                                                         | Default    | Description                                                                                |
+| --------------------------------------- | ------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------ |
+| `chapter`                               | `ReactNode`                                                  | —          | Chapter reference rendered as a leading superscript link.                                  |
+| `href`                                  | `string`                                                     | —          | Destination of the chapter link.                                                           |
+| `chapterPopover / renderChapterPopover` | `ReactNode \| (props: ITextPopoverRenderProps) => ReactNode` | —          | Popover opened by clicking the chapter reference. Without it the chapter is a plain link.  |
+| `size`                                  | `"small" \| "medium" \| "large" \| number`                   | `"medium"` | Type scale for the verse. Nested VerseSpan/VerseNote inherit it unless they set their own. |
+
+## Example [#example]
+
+<Demo />
+
+```tsx
+import { Verse, VerseNote, VerseSpan } from "@exegia/corpora-ui"
+
+<Verse chapter="1:1" href="#gen-1" chapterPopover={<p>Genesis 1</p>}>
+  In the beginning{" "}
+  <VerseSpan popover={<p>Hebrew bereshit.</p>}>God created</VerseSpan> the
+  heavens and the earth
+  <VerseNote popover={<p>Textual note.</p>}>a</VerseNote>.
+</Verse>
+```
+
+
+# Getting started (/getting-started)
+
+
+
+## Install [#install]
+
+```bash
+bun add @exegia/corpora-ui
+```
+
+## Mount the provider [#mount-the-provider]
+
+Mount `ExegiaProvider` once at the root of your app. Stateful components use Jotai atom families keyed by an instance id; the provider gives them one shared store.
+
+```tsx
+import { ExegiaProvider } from "@exegia/corpora-ui"
+import "@exegia/corpora-ui/index.css"
+
+export function App({ children }) {
+  return <ExegiaProvider>{children}</ExegiaProvider>
+}
+```
+
+The root provider always supplies toast infrastructure and shared tooltip
+timing. Modal, tooltip, and popover portals inherit its `portalContainer`
+(the document body by default). Each modal/popover keeps its own root for
+independent open state, focus management, and trigger relationships.
+
+Existing Shell/Scaffold panels and inspector drawers use this same Jotai
+store. Keep their `ShellLayout`/`Scaffold.Root` composition in place: those
+local contexts handle measurements, layout, and instance IDs. The root
+provider does not create a second shell or turn layout panels into portals.
+
+## Supply app state [#supply-app-state]
+
+Define atoms outside components. Pass one store to make library state and
+your own atoms available throughout the app, including inside portals:
+
+```tsx
+// state.ts — a browser app's store and optional feature atoms
+import { atom, createStore } from "jotai"
+
+export const appStore = createStore()
+export const selectedDocumentAtom = atom<string | null>(null)
+export const detailsOpenAtom = atom(false)
+```
+
+```tsx
+import { ExegiaProvider } from "@exegia/corpora-ui/state"
+import { appStore } from "./state"
+
+export function App({ children }) {
+  return (
+    <ExegiaProvider
+      store={appStore}
+      tooltip={{ delay: 300 }}
+      toast={{ position: "bottom-right" }}
+    >
+      {children}
+    </ExegiaProvider>
+  )
+}
+```
+
+Use normal `useAtom`, `useAtomValue`, and `useSetAtom` hooks. There is no
+registration list and no extra feature provider. For SSR, create a fresh
+store per request/app instance rather than sharing a module-level store.
+Sound and theme configuration remain optional.
+
+### Optional sound [#optional-sound]
+
+`<ExegiaProvider sound>` downloads sound support on demand and binds it once
+loaded. Interactions before that point are silent; they are not replayed
+later. Download failure leaves the rest of the UI working normally.
+
+When sound must be ready before the first interaction, preload and bind it
+before mounting your browser app:
+
+```ts
+import { preloadSounds } from "@exegia/corpora-ui/state"
+
+const { bindSounds } = await preloadSounds()
+bindSounds()
+// Mount your app here. ExegiaProvider's sound prop is unnecessary in this case.
+```
+
+The existing synchronous sound exports remain available. Binding is a
+document-wide, one-time opt-in: changing `sound` to `false` or unmounting
+cancels pending activation, but does not remove listeners already installed.
+Use `setSoundEnabled(false)` to mute an initialized sound engine.
+`preloadSounds()` itself loads code only; it does not bind or play sound and
+its promise rejects if the download fails.
+
+## Use overlays [#use-overlays]
+
+Import overlay parts from `@exegia/corpora-ui/overlays` (root imports also
+work). `ModalPopup`, `PopoverPopup`, and `TooltipPopup` include their portals.
+Provide a title and a close control inside every modal:
+
+```tsx
+import { useAtom } from "jotai"
+import {
+  Modal, ModalTrigger, ModalPopup, ModalTitle, ModalClose,
+} from "@exegia/corpora-ui/overlays"
+import { detailsOpenAtom } from "./state"
+
+export function Details() {
+  const [open, setOpen] = useAtom(detailsOpenAtom)
+  return (
+    <Modal open={open} onOpenChange={setOpen}>
+      <ModalTrigger>Details</ModalTrigger>
+      <ModalPopup>
+        <ModalTitle>Document details</ModalTitle>
+        <ModalClose>Close</ModalClose>
+      </ModalPopup>
+    </Modal>
+  )
+}
+```
+
+Use `useToastManager()` beneath the provider to send notifications through
+its manager. The existing `toastManager` export remains the default manager;
+independent roots can supply their own through `toast={{ toastManager }}`.
+
+Set `portalContainer` when overlays need another destination, such as an
+embedded app. Individual popup `portalProps.container` values override it.
+An explicit `null` defers portal mounting until a container is available;
+pass `document.body` to override a custom destination with the body.
+
+## Use a component [#use-a-component]
+
+The stylesheet is compiled with the library. Consumers do not need a Tailwind
+build step. Import it once before your app's theme overrides. It includes the
+library's global base styles and Tailwind Preflight; custom fonts are optional.
+
+Specular is included in that same stylesheet. The bezel utilities used by
+Shell, Scaffold, and Bubble, including their dark variants, are already
+compiled. No separate Specular stylesheet or Tailwind plugin registration is
+needed to use these components.
+
+To use additional Specular utility combinations in your own components,
+register `@exegia/specular/plugin` through a local plugin file configured with
+`createPlugin(surfaces)` in your own Tailwind build. The package stylesheet
+contains the combinations used by this library, not every possible utility.
+
+```tsx
+import { Button } from "@exegia/corpora-ui"
+
+export function SaveButton() {
+  return <Button>Save corpus</Button>
+}
+```
+
+## Verify your install [#verify-your-install]
+
+```bash
+bun run typecheck
+bun test
+```
+
+
+# Overview (/)
+
+
+
+
+
+<Hero>
+  <div className="gap-x-5 gap-y-2 text-sm flex flex-wrap items-center justify-center text-muted-foreground">
+    <span>
+      React 19
+    </span>
+
+    <span>
+      Tailwind v4
+    </span>
+
+    <span>
+      shadcn registry
+    </span>
+
+    <span>
+      Base UI
+    </span>
+
+    <span>
+      Motion
+    </span>
+
+    <span>
+      Dark mode
+    </span>
+  </div>
+
+  <h1 className="text-5xl font-bold md:text-7xl leading-[1.02] tracking-[-0.04em] text-foreground">
+    Interfaces for reading, annotating and asking questions of a corpus.
+  </h1>
+
+  <div className="max-w-2xl text-lg leading-relaxed md:text-xl text-muted-foreground">
+    <code>@exegia/corpora-ui</code> ships three layers — atoms, composed
+    components and blocks — every one documented with a live story and prop
+    controls.
+  </div>
+
+  <div className="gap-3 pt-2 flex flex-wrap items-center justify-center">
+    <a href="`${import.meta.env.BASE_URL}getting-started`" className="h-11 bg-fd-primary px-5 text-sm font-semibold text-fd-primary-foreground hover:bg-fd-primary/90 inline-flex items-center rounded-xl no-underline transition-colors">
+      Get started →
+    </a>
+
+    <a href="`${import.meta.env.BASE_URL}atoms/button`" className="h-11 border-fd-border bg-fd-background px-5 text-sm font-medium hover:bg-fd-accent inline-flex items-center rounded-xl border text-foreground no-underline transition-colors">
+      Browse atoms
+    </a>
+  </div>
+</Hero>
+
+<Tabs defaultValue="bun" className="gap-3">
+  <div className="flex items-center justify-between">
+    <h2 id="quick-start" className="ml-4 my-0 text-base font-semibold tracking-tight">
+      <a href="#quick-start" className="no-underline">
+        Quick start
+      </a>
+    </h2>
+
+    <TabsList size="sm" aria-label="Package manager">
+      <TabsTrigger value="npm">
+        npm
+      </TabsTrigger>
+
+      <TabsTrigger value="pnpm">
+        pnpm
+      </TabsTrigger>
+
+      <TabsTrigger value="bun">
+        bun
+      </TabsTrigger>
+    </TabsList>
+  </div>
+
+  <TabsContent value="npm" className="[&>figure]:my-0">
+    ```bash
+    npm install @exegia/corpora-ui
+    ```
+  </TabsContent>
+
+  <TabsContent value="pnpm" className="[&>figure]:my-0">
+    ```bash
+    pnpm add @exegia/corpora-ui
+    ```
+  </TabsContent>
+
+  <TabsContent value="bun" className="[&>figure]:my-0">
+    ```bash
+    bun add @exegia/corpora-ui
+    ```
+  </TabsContent>
+</Tabs>
+
+<Cards className="my-4 flex flex-1 flex-row">
+  <Card icon="<Rocket />" className="flex-1" title="Getting started" href="/getting-started">
+    Install the package, mount `ExegiaProvider`, and render your first
+    component.
+  </Card>
+
+  <Card icon="<Network />" title="Architecture" href="/architecture">
+    How atoms, components, blocks, state, and the registry fit together.
+  </Card>
+</Cards>
+
+<div className="h-16 md:h-24 text-center flex flex-col items-center justify-center">
+  <h2 className="text-xl font-bold">
+    Atoms
+  </h2>
+
+  <p className="text-sm text-foreground/50">
+    Buttons, fields, bubbles, avatars, references, file icons and the chat attachment kit.
+  </p>
+</div>
+
+<AtomsGallery />
+
+<div className="pt-6 text-sm text-muted-foreground">
+  Every tile above is the real component.{" "}
+  <a href="`${import.meta.env.BASE_URL}atoms/button`">Browse all atoms →</a>
+</div>
+
+<div className="h-16 md:h-24 text-center flex flex-col items-center justify-center">
+  <h2 className="text-xl font-bold">
+    Components
+  </h2>
+
+  <p className="text-sm text-foreground/50">
+    Purposeful compositions of atoms for identity, corpus reading, research and review.
+  </p>
+</div>
+
+<ComponentsGallery />
+
+<div className="pt-6 text-sm text-muted-foreground">
+  Every tile above is the real component.{" "}
+  <a href="`${import.meta.env.BASE_URL}composed`">Browse all components →</a>
+</div>
+
+<section aria-labelledby="blocks-gallery-heading" className="mt-12">
+  <div className="mb-6 text-center">
+    <h2 id="blocks-gallery-heading" className="text-xl font-bold">
+      Blocks
+    </h2>
+
+    <p className="text-sm text-foreground/50">
+      Authentication, account settings, workspaces and corpus chat — ready to assemble.
+    </p>
+  </div>
+
+  <BlocksGallery />
+
+  <div className="pt-6 text-sm text-muted-foreground">
+    Explore every block, with live previews, prop controls and worked examples.{" "}
+    <a href="`${import.meta.env.BASE_URL}blocks`">Browse all blocks →</a>
+  </div>
+</section>
+
+
+# Story (/story)
+
+
+
+
+
+Stories are interactive playgrounds generated from a component's TypeScript
+props. Tweak the controls to explore the `Button` atom:
+
+<Preview />
+
+## Write your own [#write-your-own]
+
+Create a `<name>.story.tsx` file in `src/components/stories` and render it from any
+MDX page:
+
+```tsx title="src/components/stories/button.story.tsx"
+"use client"
+
+import { defineStory } from "@/registry/story"
+
+import { Button } from "@/components/ui/button"
+
+export const story = defineStory({
+  Component: Button,
+  args: {
+    initial: {
+      children: "Button",
+      variant: "default",
+      size: "default",
+    },
+  },
+})
+
+export const Preview = story.WithControl
+```
+
+```mdx title="content/my-page.mdx"
+import { Preview } from "@/components/stories/button.story"
+
+<Preview />
+```
+
+The `.story` suffix is required — the Vite plugin only transforms files
+matching `*.story.{js,jsx,ts,tsx}`.
+
+Export the preview component directly from the client story module so Fumapress can render it from server-rendered MDX. Keep callbacks and interactive state in the story.

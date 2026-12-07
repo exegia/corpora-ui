@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{u as t}from"./index-XQzoe0Cd.js";import{tn as n}from"./popupTriggerMap-DZKQQor-.js";var r=e(t(),1),i=r.createContext(void 0);function a(e=!1){let t=r.useContext(i);if(!t&&!e)throw Error(n(86));return t}export{a as n,i as t};
