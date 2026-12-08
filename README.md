@@ -40,3 +40,5 @@ make preview        # Fumapress production server
 
 Documentation content lives in `react/content/docs`; live component pages are
 generated from `react/src/registry`.
+
+The component gallery is published on GitHub Pages from `react/dist/public`. The Pages workflow builds releases from `main` with `PAGES_BASE_PATH=/corpora-ui/`. [Component gallery](https://exegia.github.io/corpora-ui/)
