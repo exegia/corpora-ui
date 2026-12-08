@@ -243,7 +243,7 @@ export default function CorpusNavigationDemo() {
           <Breadcrumb.List>
             <Breadcrumb.Item variant="link" label="Home" href={`${import.meta.env.BASE_URL}`} />
             <Breadcrumb.Separator variant="default" />
-            <Breadcrumb.Item variant="link" href="/bibles" label="Bibles" />
+            <Breadcrumb.Item variant="default" label="Bibles">Bibles</Breadcrumb.Item>
             <Breadcrumb.Separator variant="default" />
             <ReaderLocationPicker
               title={passage?.chapter.translation.name ?? translation}
