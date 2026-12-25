@@ -58,6 +58,8 @@ With the React integration in PR #224, development startup and both production b
 | Secondary action · `secondary` / `secondary-foreground` | Pale zinc `#F4F4F5` with deep zinc `#18181B` ink | Dark zinc `#27272A` with chalk `#FAFAFA` ink |
 | Active sidebar action · `sidebar-primary` / `sidebar-primary-foreground` | Vivid indigo `#4F39F6` with pale lavender `#EEF2FF` ink | Bright indigo `#615FFF` with pale lavender `#EEF2FF` ink |
 
+**Logo mark.** The Corpora mark is a clay tablet with three wedge strokes cut out of it. Draw it in gold `#CA8900` on light surfaces and in bright gold `#FFB71E` on dark surfaces such as `#191919`. The strokes are holes, so the surface shows through them. Its tilt is part of the drawing. Keep it unrotated and in one flat color. [Light mark](react/public/logo-light.svg) · [Dark mark](react/public/logo-dark.svg)
+
 **Brand accents.** The `brand-corpora` fill is ochre yellow (`#E8B124`) with near-black `brand-corpora-foreground` ink. The `brand-exegia` gradient runs from violet (`#2700B1`) to aubergine (`#270050`) with near-white `brand-exegia-foreground` ink. These pairings are shared across appearances and platforms. [Brand roles and gradient](gpui/crates/corpora-ui/src/foundations/theme.toml)
 
 | Meaning | Solid fill, light / dark | Text on a tinted or outlined surface, light / dark |

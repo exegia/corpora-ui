@@ -105,7 +105,8 @@ const config = defineConfig({
     nav: {
       title: (
         <span className="gap-2 inline-flex items-center">
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="size-6" />
+          <img src={`${import.meta.env.BASE_URL}logo-light.svg`} alt="" className="size-6 dark:hidden" />
+          <img src={`${import.meta.env.BASE_URL}logo-dark.svg`} alt="" className="hidden size-6 dark:block" />
           <span className="font-serif text-xl font-medium tracking-tight">
             Corpora{" "}
             <span className="text-xs font-bold px-1 rounded bg-foreground py-[0.5px] font-sans text-background uppercase">
@@ -133,6 +134,8 @@ const config = defineConfig({
     root() {
       return (
         <>
+          <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="32x32" />
+          <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
           <link rel="alternate" type="application/rss+xml" href={`${import.meta.env.BASE_URL}rss.xml`} />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link
