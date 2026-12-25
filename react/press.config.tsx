@@ -104,15 +104,9 @@ const config = defineConfig({
   defaultLayoutProps: {
     nav: {
       title: (
-        <span className="gap-2 inline-flex items-center">
-          <img src={`${import.meta.env.BASE_URL}logo-light.svg`} alt="" className="size-6 dark:hidden" />
-          <img src={`${import.meta.env.BASE_URL}logo-dark.svg`} alt="" className="hidden size-6 dark:block" />
-          <span className="font-serif text-xl font-medium tracking-tight">
-            Corpora{" "}
-            <span className="text-xs font-bold px-1 rounded bg-foreground py-[0.5px] font-sans text-background uppercase">
-              UI
-            </span>
-          </span>
+        <span className="inline-flex items-center">
+          <img src={`${import.meta.env.BASE_URL}logo-light.svg`} alt="Corpora docs" className="h-9 w-auto dark:hidden" />
+          <img src={`${import.meta.env.BASE_URL}logo-dark.svg`} alt="Corpora docs" className="hidden h-9 w-auto dark:block" />
         </span>
       ),
     },

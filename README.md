@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="react/public/logo-dark.svg">
-    <img src="react/public/logo-light.svg" alt="Corpora" width="96">
+    <img src="react/public/logo-light.svg" alt="Corpora docs" width="260">
   </picture>
 
 # corpora-ui
