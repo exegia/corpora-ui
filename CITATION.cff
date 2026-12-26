@@ -8,5 +8,5 @@ authors:
 repository-code: https://github.com/exegia/corpora-ui
 url: https://corpora-ui-pi.vercel.app
 abstract: Repository for all UI related components and libraries.
-version: 5.0.0
-date-released: '2026-12-07'
+version: 5.0.1
+date-released: 2026-12-26
