@@ -123,7 +123,12 @@ next-version: ## Print the version after the newest vX.Y.Z tag (BUMP=major|minor
 version-set: ## Write VERSION into react/package.json (env: VERSION)
 	@set -eu; : "$${VERSION:?VERSION is required}"; \
 	(cd $(REACT_DIR) && npm pkg set version="$$VERSION"); \
-	echo "react/package.json is now $$VERSION"
+	echo "react/package.json is now $$VERSION"; \
+	if [ -f CITATION.cff ]; then \
+	  awk -v ver="$$VERSION" -v d="$$(date -u +%Y-%m-%d)" '/^version:/{print "version: " ver; vd=1; next} /^date-released:/{print "date-released: " d; dd=1; next} {print} END{if(!vd)print "version: " ver; if(!dd)print "date-released: " d}' CITATION.cff > CITATION.cff.tmp; \
+	  mv CITATION.cff.tmp CITATION.cff; \
+	  echo "  CITATION.cff is now $$VERSION"; \
+	fi
 
 release-notes: ## Print a markdown changelog for RANGE (default origin/main..HEAD)
 	@git log --no-merges --reverse --pretty='- %s' $(RANGE) | grep . \
@@ -358,6 +363,7 @@ cut-release: ## Cut or refresh release/v<VERSION> from origin/next (env: VERSION
 	fi; \
 	$(MAKE) -s --no-print-directory version-set VERSION="$$version"; \
 	git add $(REACT_DIR)/package.json; \
+	if [ -f CITATION.cff ]; then git add CITATION.cff; fi; \
 	if git diff --cached --quiet; then \
 	  echo "react/package.json already $$version"; \
 	else \
