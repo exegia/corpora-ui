@@ -26,7 +26,7 @@ function ComponentPreview({ disabled }: { disabled: boolean }) {
           </ToolbarButton>
         </ToolbarGroup>
         <ToolbarSeparator />
-        <ToolbarLink href="/atoms/button">Button guide</ToolbarLink>
+        <ToolbarLink href={`${import.meta.env.BASE_URL}atoms/button`}>Button guide</ToolbarLink>
       </Toolbar>
     </div>
   )

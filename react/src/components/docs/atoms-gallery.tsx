@@ -71,7 +71,7 @@ export function GalleryTile({
         <div className="relative w-full">{children}</div>
       </div>
       <a
-        href={href}
+        href={`${import.meta.env.BASE_URL}${href.slice(1)}`}
         className="gap-3 px-4 pt-3 pb-2.5 flex items-center rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <div className="min-w-0 flex-1">

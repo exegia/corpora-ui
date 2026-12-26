@@ -36,7 +36,7 @@ function ComponentBiblePreview({
     <div className="max-w-lg p-2 relative mx-auto w-full">
       <Breadcrumb.Root>
         <Breadcrumb.List>
-          <Breadcrumb.Item href="/" label="Home" variant="link" />
+          <Breadcrumb.Item href={`${import.meta.env.BASE_URL}`} label="Home" variant="link" />
 
           <Breadcrumb.Separator />
           <Breadcrumb.Item label={book} variant="default">

@@ -1,4 +1,12 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="react/public/logo-dark.svg">
+    <img src="react/public/logo-light.svg" alt="Corpora docs" width="260">
+  </picture>
+
 # corpora-ui
+
+</div>
 
 Repository for all UI related components and libraries. The publishable
 package lives in [`react/`](react/).
@@ -40,3 +48,5 @@ make preview        # Fumapress production server
 
 Documentation content lives in `react/content/docs`; live component pages are
 generated from `react/src/registry`.
+
+The component gallery is published on GitHub Pages from `react/dist/public`. The Pages workflow builds releases from `main` with `PAGES_BASE_PATH=/corpora-ui/`. [Component gallery](https://exegia.github.io/corpora-ui/)

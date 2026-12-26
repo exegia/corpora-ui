@@ -5,6 +5,7 @@ import { usePathname } from "fumadocs-core/framework"
 import { useTreePath } from "fumadocs-ui/contexts/tree"
 import { Sidebar, type SidebarProps } from "fumadocs-ui/layouts/docs/slots/sidebar"
 import type { Folder } from "fumadocs-core/page-tree"
+import { Link } from "fumapress/client"
 import { ChevronDown } from "lucide-react"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 
@@ -25,7 +26,7 @@ function Category({ item, children }: { item: Folder; children: ReactNode }) {
         <ChevronDown aria-hidden className={`ms-auto size-4 transition-transform ${open ? "" : "-rotate-90"}`} />
       </CollapsibleTrigger>
       <CollapsibleContent className="ms-2 border-s ps-2 motion-reduce:transition-none">
-        {item.index && <a href={item.index.url} className="block px-2 py-1.5 text-sm">Overview</a>}
+        {item.index && <Link href={item.index.url} className="block px-2 py-1.5 text-sm">Overview</Link>}
         {children}
       </CollapsibleContent>
     </Collapsible>

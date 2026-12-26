@@ -8,7 +8,7 @@ function ComponentPreview({ description }: { description: string }) {
 
   return (
     <div className="relative mx-auto w-full max-w-lg p-6">
-      <PreviewCard><PreviewCardTrigger href="/atoms/reference" className="underline">Reference guide</PreviewCardTrigger><PreviewCardPopup>{description}</PreviewCardPopup></PreviewCard>
+      <PreviewCard><PreviewCardTrigger href={`${import.meta.env.BASE_URL}atoms/reference`} className="underline">Reference guide</PreviewCardTrigger><PreviewCardPopup>{description}</PreviewCardPopup></PreviewCard>
     </div>
   )
 }

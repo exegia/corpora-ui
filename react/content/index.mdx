@@ -30,13 +30,13 @@ import { Atom, Boxes, Component, Network, Rocket } from "lucide-react"
   </div>
   <div className="gap-3 pt-2 flex flex-wrap items-center justify-center">
     <a
-      href="/getting-started"
+      href={`${import.meta.env.BASE_URL}getting-started`}
       className="h-11 bg-fd-primary px-5 text-sm font-semibold text-fd-primary-foreground hover:bg-fd-primary/90 inline-flex items-center rounded-xl no-underline transition-colors"
     >
       Get started →
     </a>
     <a
-      href="/atoms/button"
+      href={`${import.meta.env.BASE_URL}atoms/button`}
       className="h-11 border-fd-border bg-fd-background px-5 text-sm font-medium hover:bg-fd-accent inline-flex items-center rounded-xl border text-foreground no-underline transition-colors"
     >
       Browse atoms
@@ -98,7 +98,7 @@ bun add @exegia/corpora-ui
 
 <div className="pt-6 text-sm text-muted-foreground">
   Every tile above is the real component.{" "}
-  <a href="/atoms/button">Browse all atoms →</a>
+  <a href={`${import.meta.env.BASE_URL}atoms/button`}>Browse all atoms →</a>
 </div>
 
 
@@ -111,7 +111,7 @@ bun add @exegia/corpora-ui
 
 <div className="pt-6 text-sm text-muted-foreground">
   Every tile above is the real component.{" "}
-  <a href="/composed">Browse all components →</a>{" · "}<a href="/composed/corpus-navigation">Corpus navigation</a>
+  <a href={`${import.meta.env.BASE_URL}composed`}>Browse all components →</a>{" · "}<a href={`${import.meta.env.BASE_URL}composed/corpus-navigation`}>Corpus navigation</a>
 </div>
 
 <section aria-labelledby="blocks-gallery-heading" className="mt-12">
@@ -122,6 +122,6 @@ bun add @exegia/corpora-ui
   <BlocksGallery />
   <div className="pt-6 text-sm text-muted-foreground">
     Explore every block, with live previews, prop controls and worked examples.{" "}
-    <a href="/blocks">Browse all blocks →</a>
+    <a href={`${import.meta.env.BASE_URL}blocks`}>Browse all blocks →</a>
   </div>
 </section>

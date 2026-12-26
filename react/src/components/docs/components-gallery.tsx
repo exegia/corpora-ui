@@ -97,7 +97,7 @@ export function ComponentsGallery() {
         className="md:col-span-2"
       >
         <div className="max-w-lg mx-auto text-center">
-          <Verse chapter="1:1" href="/composed/verse" size="large">
+          <Verse chapter="1:1" href={`${import.meta.env.BASE_URL}composed/verse`} size="large">
             Sing, goddess, the anger of Peleus&apos; son Achilles.
           </Verse>
         </div>
