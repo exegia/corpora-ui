@@ -1,4 +1,12 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="react/public/logo-dark.svg">
+    <img src="react/public/logo-light.svg" alt="Corpora docs" width="260">
+  </picture>
+
 # corpora-ui
+
+</div>
 
 Repository for all UI related components and libraries. The publishable
 package lives in [`react/`](react/).
