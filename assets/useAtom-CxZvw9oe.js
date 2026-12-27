@@ -1,0 +1,1 @@
+import{t as e}from"./useSetAtom-C9DSOc_P.js";import{t}from"./useAtomValue-CmpVE9N_.js";function n(n,r){return[t(n,r),e(n,r)]}export{n as t};

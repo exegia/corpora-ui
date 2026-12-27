@@ -1,0 +1,1 @@
+import{g as e}from"./composite-CWSycdlt.js";import{on as t}from"./popupTriggerMap-sXyZLpvY.js";function n(n,r){let i=e(n);return t(()=>(r(i),()=>{r(e=>e===i?void 0:e)}),[i,r]),i}export{n as t};

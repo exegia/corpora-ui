@@ -94,6 +94,10 @@
   </TabsContent>
 </Tabs>
 
+The package is on GitHub Packages, so
+<a href="`${import.meta.env.BASE_URL}getting-started`">set up its registry</a>
+before you install.
+
 <Cards className="my-4 flex flex-1 flex-row">
   <Card icon="<Rocket />" className="flex-1" title="Getting started" href="/getting-started">
     Install the package, mount `ExegiaProvider`, and render your first
@@ -136,7 +140,7 @@
 
 <div className="pt-6 text-sm text-muted-foreground">
   Every tile above is the real component.{" "}
-  <a href="`${import.meta.env.BASE_URL}composed`">Browse all components →</a>
+  <a href="`${import.meta.env.BASE_URL}composed`">Browse all components →</a>{" · "}<a href="`${import.meta.env.BASE_URL}composed/corpus-navigation`">Corpus navigation</a>
 </div>
 
 <section aria-labelledby="blocks-gallery-heading" className="mt-12">

@@ -1,0 +1,1 @@
+import{en as e}from"./popupTriggerMap-sXyZLpvY.js";import{r as t}from"./DialogPortal-CqtP87jx.js";var n=e(function(e){return t(`dialog`,e)});export{n as t};

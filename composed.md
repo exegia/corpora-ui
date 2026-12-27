@@ -69,6 +69,10 @@
     Status filters over a compact data table.
   </Card>
 
+  <Card icon="<Component />" title="Table of content" href="/composed/table-of-content">
+    Navigate through a book toc based on the format
+  </Card>
+
   <Card icon="<Component />" title="Records table" href="/composed/records-table">
     Selectable and sortable records with tags and connection strength.
   </Card>

@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{u as t}from"./index-Bq6l96DH.js";import{$t as n,rn as r}from"./popupTriggerMap-sXyZLpvY.js";var i=e(t(),1),a=r();function o(e){let t=i.useCallback(t=>e===void 0?n:e.subscribeStore(t),[e]),r=i.useCallback(()=>e===void 0?void 0:e.store,[e]);return(0,a.useSyncExternalStore)(t,r,()=>e?.serverStore)}export{o as t};

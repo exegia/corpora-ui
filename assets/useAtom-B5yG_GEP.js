@@ -1,1 +1,0 @@
-import{t as e}from"./useSetAtom-CeNvzWAr.js";import{t}from"./useAtomValue-DmghVICG.js";function n(n,r){return[t(n,r),e(n,r)]}export{n as t};

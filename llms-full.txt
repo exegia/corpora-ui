@@ -78,15 +78,15 @@ To document a component, add its MDX page and a story, then list the page in the
 Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
 
 ```tsx
-import { Accordion, AccordionItem, AccordionTrigger, AccordionPanel } from "@exegia/corpora-ui/ui/accordion"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@exegia/corpora-ui/ui/accordion"
 
 function ComponentPreview({ multiple }: { multiple: boolean }) {
 
   return (
     <div className="relative mx-auto w-full max-w-lg p-6">
       <Accordion multiple={multiple}>
-      <AccordionItem value="sources"><AccordionTrigger>Which sources are included?</AccordionTrigger><AccordionPanel>Published editions and their annotations.</AccordionPanel></AccordionItem>
-      <AccordionItem value="export"><AccordionTrigger>Can I export a passage?</AccordionTrigger><AccordionPanel>Choose an export format from the passage menu.</AccordionPanel></AccordionItem>
+      <AccordionItem value="sources"><AccordionTrigger>Which sources are included?</AccordionTrigger><AccordionContent>Published editions and their annotations.</AccordionContent></AccordionItem>
+      <AccordionItem value="export"><AccordionTrigger>Can I export a passage?</AccordionTrigger><AccordionContent>Choose an export format from the passage menu.</AccordionContent></AccordionItem>
     </Accordion>
     </div>
   )
@@ -266,41 +266,6 @@ function ComponentPreview({ variant }: { variant: "default" | "outline" | "secon
 ## API notes [#api-notes]
 
 `variant` controls the semantic appearance. `size` controls density; `render` can replace the default span when a status is also a link.
-
-
-# Breadcrumb (/atoms/breadcrumb)
-
-
-
-
-
-<Preview />
-
-## Usage [#usage]
-
-Import the stylesheet once at the application root: `@exegia/corpora-ui/index.css`.
-
-```tsx
-import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@exegia/corpora-ui/ui/breadcrumb"
-
-function ComponentPreview({ page }: { page: string }) {
-
-  return (
-    <div className="relative mx-auto w-full max-w-lg p-6">
-      <Breadcrumb><BreadcrumbList>
-      <BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator />
-      <BreadcrumbItem><BreadcrumbPage>{page}</BreadcrumbPage></BreadcrumbItem>
-    </BreadcrumbList></Breadcrumb>
-    </div>
-  )
-}
-
-<ComponentPreview page={"Library"} />
-```
-
-## API notes [#api-notes]
-
-`BreadcrumbLink` accepts anchor props. Use `BreadcrumbPage` for the current location and `BreadcrumbSeparator` between items.
 
 
 # Bubble (/atoms/bubble)
@@ -1868,23 +1833,79 @@ function ComponentPreview({ variant }: { variant: "default" | "underline" }) {
 
 
 
+
+
 <Preview />
 
 ## Usage [#usage]
 
 ```tsx
-import { Text } from "@exegia/corpora-ui"
-import { TextClickPopover } from "@exegia/corpora-ui"
+import { Text, AnchoredPopover, useAnchoredPopover } from "@exegia/corpora-ui"
 
 <Text.Heading size="large">Corpus title</Text.Heading>
 <Text.Paragraph>Readable corpus prose belongs here.</Text.Paragraph>
 <Text.Root type="link" href="/activity">View activity</Text.Root>
-
-// Click-triggered popover — works for default (span), link and subscript
-<TextClickPopover type="subscript" popover={<p>Annotation</p>}>
-  Subscript note
-</TextClickPopover>
 ```
+
+## Popovers on selection, click or hover [#popovers-on-selection-click-or-hover]
+
+No wrapper around the text: hold a `ref` to any view, call the hook, and
+render one `AnchoredPopover` anywhere. Base UI positions it against the
+selection, the clicked element or the pointer.
+
+<Demo />
+
+```tsx
+function Reader() {
+  const ref = useRef<HTMLDivElement>(null)
+  const popover = useAnchoredPopover<string>({
+    ref,
+    trigger: ["selection", "click"],
+    match: "[data-term]",
+    getPayload: ({ target, text }) => target?.getAttribute("data-term") ?? text,
+  })
+  return (
+    <div ref={ref}>
+      <Text.Paragraph>
+        Select any words, or click <span data-term="lemma">lemma</span>.
+      </Text.Paragraph>
+      <AnchoredPopover {...popover.popoverProps} side="top">
+        {({ payload, close }) => <Toolbar term={payload} onDone={close} />}
+      </AnchoredPopover>
+    </div>
+  )
+}
+```
+
+| Option                           | Type                                            | Default       | Description                                                                                                                  |
+| -------------------------------- | ----------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `ref`                            | `RefObject<HTMLElement>`                        | —             | The view. Listeners attach here; selections outside it are ignored.                                                          |
+| `id`                             | `string`                                        | `useId()`     | Instance id. An explicit id survives remounts and can be driven remotely.                                                    |
+| `trigger`                        | `"selection" \| "click" \| "hover"` or an array | `"selection"` | Which events open the popover.                                                                                               |
+| `match`                          | `string \| (el) => boolean`                     | any element   | click/hover: which descendants are targets.                                                                                  |
+| `getPayload`                     | `({ target, text, event }) => TPayload`         | —             | Data handed to the popup render function. Answering `null`/`undefined` means "nothing to show" — no popover opens.           |
+| `anchorTo`                       | `"target" \| "pointer"`                         | `"target"`    | click/hover: anchor on the element, or on the pointer position (kept as an offset in the view, so it scrolls with the text). |
+| `minSelectionLength`             | `number`                                        | `1`           | Shorter selections do not open.                                                                                              |
+| `hoverDelay` / `hoverCloseDelay` | `number`                                        | `300` / `150` | Hover timings in ms.                                                                                                         |
+| `onOpenChange`                   | `(open, reason) => void`                        | —             | Reasons: `selection`, `click`, `keyboard`, `hover`, `collapse`, `toggle`, `leave`, `dismiss`, `show`, `hide`.                |
+
+The hook returns `{ open, text, payload, target, anchor, show, hide, popoverProps }`.
+`show(elementOrRectOrPoint, payload?)` opens from any custom event. From
+elsewhere in the app, `useAnchoredPopoverState(id)` reads the selection and
+`useAnchoredPopoverActions(id).hide()` closes it.
+
+`AnchoredPopover` takes `popoverProps` plus the positioner props (`side`,
+`align`, `sideOffset`, `className`) and `variant="glass"` with an optional
+`glassVariant`. Its children may be a node or a render function receiving
+`{ open, text, payload, close, setOpen }`. Clicking anywhere outside the popup
+dismisses it, as with any popover.
+
+### Removed [#removed]
+
+`TextClickPopover`, `TextSelection`, `HighlightPopover`, `useSelection` and the
+selection props on `Text.Heading` / `Text.Paragraph` are gone. Wrap-free
+replacement: the hook above; `Verse` keeps its `popover` props and uses it
+internally.
 
 ## API reference [#api-reference]
 
@@ -2275,6 +2296,89 @@ const { complete } = useAuthFlowActions()
 | autoSubmit    | <code>boolean</code>                     | <code>true</code>    | Verify as soon as all digits are entered.                                                                                     |
 | resendSeconds | <code>number</code>                      | <code>30</code>      | Countdown before resend becomes available.                                                                                    |
 | onVerify      | <code>(code) => Promise\<void\&gt</code> | —                    | Reject to shake, clear the code and show the error.                                                                           |
+
+
+# Corpus navigator (/blocks/corpus-navigator)
+
+
+
+
+
+<Preview />
+
+## Breadcrumb navigation [#breadcrumb-navigation]
+
+The preview uses the shared browser-window frame. Inside it, `CorpusNavigator`
+composes `ShellLayout` with the updated breadcrumb in its header; no extra Shell
+wrapper is required. The demo fills its available width.
+
+Open the chevron beside a breadcrumb to browse without moving the reader.
+Bible books, chapters and verses use the canonical TOC grid for the selected
+level. Regular documents and other schemas use the searchable TOC tree.
+Only nodes supplied by the edition are shown: the Bible sample is a John 1
+excerpt, not a complete Bible index. Choose **Go to location** to commit,
+**Cancel** to discard the draft, or **Return** to restore the previous location.
+
+## Presentation [#presentation]
+
+The containing element determines layout: below 600 px uses a bottom sheet, 600–1099 px uses a side drawer, and 1100 px or more keeps navigation inline. A 390 px panel on a wide screen still uses the compact presentation. Browse changes draft only; Go commits; Cancel keeps the current location. Return restores the previous committed anchor.
+
+The Shell contains the reading surface, browsing controls and optional context. The block provides navigation, not a reader engine. Use `children` (or a state render function) for text, `contextSlot` for supporting content and `corpusSlot` for a corpus chooser. Host callbacks own routing, scrolling and fetching. Reading content is never scrolled automatically.
+
+```tsx
+import { useState } from "react"
+import {
+  CorpusNavigator,
+  type CorpusAnchor,
+  type CorpusData,
+} from "@exegia/corpora-ui/corpus-navigation"
+
+function ControlledReader({ data }: { data: CorpusData }) {
+  const [location, setLocation] = useState<CorpusAnchor | null>(null)
+  return (
+    <CorpusNavigator
+      navigatorId="reader"
+      data={data}
+      location={location}
+      onNavigate={setLocation}
+      shortcut="focused"
+    >
+      {(state) => (
+        <p>Host reading anchor: {state.location?.nodeId ?? "None"}</p>
+      )}
+    </CorpusNavigator>
+  )
+}
+```
+
+## Props [#props]
+
+| Prop                                    | Default      | Responsibility                                                                  |
+| --------------------------------------- | ------------ | ------------------------------------------------------------------------------- |
+| `data`                                  | required     | Immutable edition/schema/index and optional resolver/search                     |
+| `location`, `onNavigate`                | uncontrolled | Host-owned anchor, or a notification for uncontrolled mode                      |
+| `defaultLocation`                       | none         | Initial uncontrolled anchor                                                     |
+| `navigatorId`                           | generated    | Shared hooks and explicit lifecycle                                             |
+| `historyLimit`                          | 20           | Bounded Return history                                                          |
+| `shortcut`                              | focused      | `focused`, `global`, or `false`                                                 |
+| `portalProps`                           | inherited    | Breadcrumb popover and Drawer/Modal portal props, including container overrides |
+| `children`, `contextSlot`, `corpusSlot` | empty        | Host content slots                                                              |
+
+The `portalProps.container` override follows existing overlay behavior: omit to inherit the provider destination; pass an element/ref for an explicit destination; pass `null` to defer portal mounting until a container is ready. Pass `document.body` explicitly to target the body. Keep overlay targets inside the appropriate themed/direction subtree.
+
+For a wider research workspace, compose the block inside existing `Scaffold.Root`, `Scaffold.Sidebar`, `Scaffold.Main` and `Scaffold.Inspector`. Standalone use does not require Scaffold or another provider.
+
+## Keyboard and accessibility [#keyboard-and-accessibility]
+
+Tree uses its established arrow behavior; grid arrows move focus, Enter/Space select a draft, and Home/End reach range boundaries. The command uses Cmd/Ctrl K where opted in, arrows to highlight, Enter to commit and Escape to dismiss. Dialogs restore their trigger focus. Current reading location, selected draft and keyboard focus are separate states. Browse and previous/next controls have 44 px minimum targets; breadcrumb overlays use compact labelled chevrons. References use bidirectional isolation.
+
+The sheet targets 240 ms and commit feedback 180 ms; reduced-motion transitions are disabled. Layout changes keep the same navigator state and never mount two active picker dialogs. Safe-area padding and bounded scrolling keep the action row reachable. Test your own long localized labels, provider portal target, virtual keyboard and host scroll behavior.
+
+## Theme and packaging [#theme-and-packaging]
+
+The block inherits the existing design system. It introduces no palette, font, reset, animation dependency or duplicate primitive. One provider and one stylesheet serve the whole app. See [schema, hook and lifecycle documentation](/composed/corpus-navigation).
+
+This PR stack has not been released. The public package entry is `@exegia/corpora-ui/corpus-navigation` after the change lands and a release is published.
 
 
 # Forgot Password (/blocks/forgot-password)
@@ -2963,6 +3067,348 @@ import { Attachment, Bubble } from "@exegia/corpora-ui"
 ```
 
 
+# Breadcrumb (/composed/breadcrumb)
+
+
+
+
+
+This page documents the composed **`Breadcrumb`** namespace imported from
+`@exegia/corpora-ui`. The separate `@exegia/corpora-ui/ui/breadcrumb` entry
+exports lower-level primitives; it does not expose the variants documented here.
+
+## Examples [#examples]
+
+<div className="min-w-0 gap-4 lg:grid-cols-2 grid grid-cols-1">
+  <section className="min-w-0">
+    <h3>
+      Link and current page
+    </h3>
+
+    <Preview />
+  </section>
+
+  <section className="min-w-0">
+    <h3>
+      Bible location
+    </h3>
+
+    <BibleBreadcrumbPreview />
+  </section>
+
+  <section className="min-w-0 lg:col-span-2">
+    <h3>
+      All item variants
+    </h3>
+
+    <BreadcrumbVariantsPreview />
+  </section>
+
+  <section className="min-w-0 lg:col-span-2">
+    <h3>
+      Separator symbols and menu
+    </h3>
+
+    <BreadcrumbSeparatorsPreview />
+  </section>
+</div>
+
+The examples stack on smaller screens. Open **Contents** for a TOC picker,
+**Sections** for a searchable menu, or the **Menu button** separator for a menu
+between items. The current-page text can be edited in the preview controls.
+
+## Usage [#usage]
+
+Import the stylesheet and mount `ExegiaProvider` once at your application root.
+The provider supplies tooltip and portal infrastructure. This complete example
+includes that setup; if your app already has it, use just `PageBreadcrumb`.
+
+```tsx
+"use client"
+
+import { Breadcrumb, ExegiaProvider } from "@exegia/corpora-ui"
+import "@exegia/corpora-ui/index.css"
+
+export function PageBreadcrumb() {
+  return (
+    <Breadcrumb.Root aria-label="Page location">
+      <Breadcrumb.List>
+        <Breadcrumb.Item
+          variant="link"
+          label="Home"
+          href="/"
+          tooltip="Return to the homepage"
+        />
+        <Breadcrumb.Separator />
+        <Breadcrumb.Item variant="default" label="Library">
+          <Breadcrumb.Page>Library</Breadcrumb.Page>
+        </Breadcrumb.Item>
+      </Breadcrumb.List>
+    </Breadcrumb.Root>
+  )
+}
+
+export default function App() {
+  return (
+    <ExegiaProvider>
+      <PageBreadcrumb />
+    </ExegiaProvider>
+  )
+}
+```
+
+The following examples each define every component they use. Render them inside
+your existing `ExegiaProvider`; no story imports or documentation-only helpers
+are needed.
+
+<span id="breadcrumb-configuration-section" />
+
+## TOC and menu items [#toc-and-menu-items]
+
+Supply components with their data already configured. A `toc` component renders
+content inside the breadcrumb's popover. A `menu` component owns its popup and
+must use the supplied `children` element as its trigger. Define these components
+outside the breadcrumb render function to keep their identity stable.
+
+```tsx
+"use client"
+
+import { useId, type ReactElement } from "react"
+import { Breadcrumb, MenuCommand, TOC } from "@exegia/corpora-ui"
+
+function ChapterContents() {
+  return (
+    <div className="w-64 max-w-full">
+      <TOC.Root
+        items={[
+          {
+            id: "genesis-1",
+            label: "Genesis 1",
+            link: "#genesis-1-chapter",
+            level: 1,
+            type: "chapter",
+          },
+          {
+            id: "genesis-2",
+            label: "Genesis 2",
+            link: "#genesis-2-chapter",
+            level: 1,
+            type: "chapter",
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
+function BookMenu({ children }: { children: ReactElement }) {
+  return (
+    <MenuCommand
+      side="bottom"
+      align="start"
+      items={[
+        { id: "genesis-1", label: "Genesis 1", href: "#genesis-1-chapter" },
+        { id: "genesis-2", label: "Genesis 2", href: "#genesis-2-chapter" },
+      ]}
+    >
+      {children}
+    </MenuCommand>
+  )
+}
+
+export function ReaderLocation() {
+  const id = useId()
+
+  return (
+    <>
+      <Breadcrumb.Root aria-label="Reading location">
+        <Breadcrumb.List>
+          <Breadcrumb.Item variant="link" label="Home" href="/" />
+          <Breadcrumb.Separator />
+          <Breadcrumb.Item
+            variant="menu"
+            id={`${id}-book-menu`}
+            label="Genesis"
+            Component={BookMenu}
+            tooltip="Choose a chapter"
+          />
+          <Breadcrumb.Separator />
+          <Breadcrumb.Item
+            variant="toc"
+            id={`${id}-chapter-toc`}
+            label="Contents"
+            Component={ChapterContents}
+            tooltip="Browse the table of contents"
+          />
+          <Breadcrumb.Separator />
+          <Breadcrumb.Item variant="default" label="Chapter 1">
+            <Breadcrumb.Page>Chapter 1</Breadcrumb.Page>
+          </Breadcrumb.Item>
+        </Breadcrumb.List>
+      </Breadcrumb.Root>
+      <section id="genesis-1-chapter">
+        <h2>Genesis 1</h2>
+        <p>Chapter one content.</p>
+      </section>
+      <section id="genesis-2-chapter">
+        <h2>Genesis 2</h2>
+        <p>Chapter two content.</p>
+      </section>
+    </>
+  )
+}
+```
+
+The item `id` identifies the trigger button, not the selected TOC node or menu
+option. Selection, navigation, popup settings, and data belong to the supplied
+component. The breadcrumb does not pass its `id` or `label` to that component.
+
+## Separator symbols and menus [#separator-symbols-and-menus]
+
+Use `symbol="chevron"` (the default), `symbol="slash"`, or custom text/icons as
+`children`. A menu separator uses the same preconfigured-menu contract as a menu
+item, but renders an icon-sized button instead of a text-labelled item.
+
+```tsx
+"use client"
+
+import type { ReactElement } from "react"
+import { Breadcrumb, MenuCommand } from "@exegia/corpora-ui"
+
+function LocationMenu({ children }: { children: ReactElement }) {
+  return (
+    <MenuCommand
+      side="bottom"
+      align="start"
+      items={[
+        { id: "home", label: "Home", href: "/" },
+        { id: "library", label: "Library", href: "/library" },
+      ]}
+    >
+      {children}
+    </MenuCommand>
+  )
+}
+
+export function SeparatorExamples() {
+  const examples = [
+    { label: "Chevron", separator: <Breadcrumb.Separator /> },
+    { label: "Slash", separator: <Breadcrumb.Separator symbol="slash" /> },
+    {
+      label: "Custom symbol",
+      separator: <Breadcrumb.Separator>·</Breadcrumb.Separator>,
+    },
+    {
+      label: "Menu button",
+      separator: (
+        <Breadcrumb.Separator
+          variant="menu"
+          label="Choose a location"
+          Component={LocationMenu}
+        />
+      ),
+    },
+  ]
+
+  return (
+    <div className="gap-4 lg:grid-cols-2 grid">
+      {examples.map(({ label, separator }) => (
+        <Breadcrumb.Root key={label} aria-label={`${label} example`}>
+          <Breadcrumb.List>
+            <Breadcrumb.Item variant="link" label="Home" href="/" />
+            {separator}
+            <Breadcrumb.Item variant="default" label="Library">
+              <Breadcrumb.Page>Library</Breadcrumb.Page>
+            </Breadcrumb.Item>
+          </Breadcrumb.List>
+        </Breadcrumb.Root>
+      ))}
+    </div>
+  )
+}
+```
+
+## API notes [#api-notes]
+
+<span id="breadcrumb-variants-section" />
+
+### Item variants [#item-variants]
+
+`Breadcrumb.Item` is a discriminated union. `variant` and `label` are required
+for every item; only the props belonging to the selected variant are accepted.
+
+| Variant     | Additional required props | Rendered behavior                                                                                                         |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `"default"` | `children`                | Renders the supplied content inside a disabled, small ghost button. Use for noninteractive content; it does not navigate. |
+| `"link"`    | `href`                    | Renders a small ghost-styled anchor with normal browser navigation.                                                       |
+| `"toc"`     | `id`, `Component`         | Renders a labelled button that opens a start-aligned popover containing `Component`.                                      |
+| `"menu"`    | `id`, `Component`         | Passes a labelled button to `Component` as its trigger; the supplied component owns the menu.                             |
+
+### Shared item props [#shared-item-props]
+
+| Prop        | Type                                     | Required / default   | Impact                                                                                                                                                                                                          |
+| ----------- | ---------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`   | `"default" \| "link" \| "toc" \| "menu"` | Required; no default | Selects the rendered control and the required variant-specific props.                                                                                                                                           |
+| `label`     | `string`                                 | Required             | Visible text for link, TOC, and menu buttons. For `default`, the visible content comes from `children` instead. Also names the TOC popup and is the shared tooltip's fallback text.                             |
+| `tooltip`   | `ReactNode`                              | Optional; off        | Hint shown by the shared tooltip. `null`, `undefined`, and `false` disable it; `label` alone does not enable it. The disabled `default` button is not keyboard-focusable, so use hints on interactive variants. |
+| `className` | `string`                                 | Optional             | Styles the outer item wrapper, not the internal button, anchor, or popup.                                                                                                                                       |
+
+### Variant-specific item props [#variant-specific-item-props]
+
+| Prop        | Available on   | Type                                        | Required | Impact                                                                                                                                                                    |
+| ----------- | -------------- | ------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`  | `default`      | `ReactNode`                                 | Yes      | Content inside the disabled button. Text, icons, and `Breadcrumb.Page` are supported; do not nest interactive controls.                                                   |
+| `href`      | `link`         | `string`                                    | Yes      | Destination URL or fragment.                                                                                                                                              |
+| `onClick`   | `link`, `menu` | `() => void`                                | No       | Runs when the link or menu trigger is clicked. It is not a menu-option selection callback and receives no event argument. On links it does not replace normal navigation. |
+| `id`        | `toc`, `menu`  | `string`                                    | Yes      | DOM ID of the trigger button. Keep it unique, for example with React's `useId()`.                                                                                         |
+| `Component` | `toc`          | `ComponentType`                             | Yes      | Receives no props. Supplies its own TOC data and content; the breadcrumb owns the popover.                                                                                |
+| `Component` | `menu`         | `ComponentType<{ children: ReactElement }>` | Yes      | Receives the breadcrumb trigger as `children`. Supplies menu data and forwards the trigger to the menu primitive.                                                         |
+
+`Breadcrumb.Item` does **not** accept arbitrary DOM props, `overlay`, `items`,
+`open`, `onOpenChange`, or `portalProps`. Configure overlay behavior inside your
+menu component. The built-in TOC popover does not expose these settings through
+the item API.
+
+### Separator props [#separator-props]
+
+| Prop             | Type                                                       | Required / default                             | Impact                                                                                                                               |
+| ---------------- | ---------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `variant`        | `"default" \| "menu"`                                      | Optional; `"default"` behavior                 | Decorative symbol, or a button that opens a supplied menu.                                                                           |
+| `symbol`         | `"chevron" \| "slash"`                                     | Optional; `"chevron"`                          | Selects the built-in symbol in either variant.                                                                                       |
+| `children`       | `ReactNode`                                                | Optional                                       | Custom text or icon. Non-nullish children override `symbol`; `false` renders no symbol. Keep the content noninteractive.             |
+| `className`      | `string`                                                   | Optional                                       | Styles the outer `li`, not the internal menu button or popup.                                                                        |
+| `label`          | `string`                                                   | Required for `menu`; unavailable for `default` | Accessible name for the icon-only menu button. Not displayed as visible text.                                                        |
+| `Component`      | `ComponentType<{ children: ReactElement }>`                | Required for `menu`; unavailable for `default` | Preconfigured menu receiving the separator button as its trigger.                                                                    |
+| `disabled`       | `boolean`                                                  | Optional for `menu`; false behavior            | Disables the menu trigger. Unavailable for decorative separators.                                                                    |
+| Other `li` props | `ComponentProps<"li">`, excluding `role` and `aria-hidden` | Optional                                       | Forwarded to the outer list item. For example, `id` targets the wrapper and event handlers attach to it, not directly to the button. |
+
+Decorative separators are hidden from assistive technology. A menu separator
+keeps its button accessible and hides only the decorative symbol. `role` and
+`aria-hidden` are managed internally, so they cannot be supplied as props.
+
+### Composition components [#composition-components]
+
+These components accept the native props listed below, including `children`,
+`className`, `style`, and applicable event/ARIA attributes, unless noted.
+
+| Component             | Props                                   | Defaults and impact                                                                                                                                                                     |
+| --------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Breadcrumb.Root`     | `ComponentProps<"nav">`                 | Renders navigation with `aria-label="breadcrumb"` and mounts the shared tooltip popup. Override the label to distinguish multiple trails. Keep items inside a root.                     |
+| `Breadcrumb.List`     | `ComponentProps<"ol">`                  | Renders the wrapping, flex-layout ordered list. Additional classes apply to the list. Place separators explicitly between items.                                                        |
+| `Breadcrumb.Page`     | `ComponentProps<"span">`                | Adds `aria-current="page"` and current-location styling. Put it inside a `default` item for the active page. Native props can override the default ARIA attribute.                      |
+| `Breadcrumb.Link`     | Base UI `useRender.ComponentProps<"a">` | Low-level anchor with hover styling. Supports native anchor props plus `render` to replace the element. Use `Item variant="link"` for the composed item API.                            |
+| `Breadcrumb.Ellipsis` | `ComponentProps<"span">`                | Static more-horizontal icon, hidden from assistive technology by default. It does not collapse items or open a menu. Its icon content is fixed rather than supplied through `children`. |
+
+### Type exports [#type-exports]
+
+| Export from `@exegia/corpora-ui`       | Purpose                                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `IBreadcrumbItemProps<Variant, Label>` | Item discriminated union. `Variant` defaults to all item variants; `Label` defaults to `string` and can constrain labels to literals. |
+| `TBreadcrumbVariant`                   | Union of `"default"`, `"link"`, `"toc"`, and `"menu"`.                                                                                |
+| `IBreadcrumbSeparatorProps`            | Decorative/menu separator union, including wrapper props and symbol selection.                                                        |
+| `TBreadcrumbSeparatorSymbol`           | Union of `"chevron"` and `"slash"`.                                                                                                   |
+
+
 # Chart (/composed/chart)
 
 
@@ -3182,6 +3628,98 @@ import { ContextCards } from "@exegia/corpora-ui"
 ```
 
 
+# Corpus navigation (/composed/corpus-navigation)
+
+
+
+
+
+## Preview [#preview]
+
+<Preview />
+
+This feature is proposed in the corpus-navigation PR stack; it is not yet an npm release.
+
+## Layers and reuse [#layers-and-reuse]
+
+Atoms remain the existing Button, Input, Breadcrumb, Command, Modal and Drawer. A numbered cell is a Button. The composed layer provides `LocationBar`, `HierarchyPicker`, `LocationGrid` and `ReferenceCommand`; the [CorpusNavigator block](/blocks/corpus-navigator) arranges them.
+
+Files stay grouped under `components/composed/corpus-navigation/`: dependency-free `types.ts`, pure `utils.ts`, vocabulary presets in `adapters/`, module-level actions in `corpus-navigation-atom.ts`, binding and read/action hooks in separate files. The block has its own folder. There is no duplicate provider or feature store.
+
+## Required setup [#required-setup]
+
+Use the existing provider once and import its stylesheet once. No extra Tailwind preset is required.
+
+```tsx
+import { ExegiaProvider } from "@exegia/corpora-ui/state"
+import "@exegia/corpora-ui/index.css"
+import { CorpusNavigator, corpusSchemas } from "@exegia/corpora-ui/corpus-navigation"
+
+const paper = {
+  corpusId: "my-paper", editionId: "print-1", label: "My paper",
+  schema: corpusSchemas.paper,
+  nodes: [{ id: "p1", level: "page", label: "1", reference: "1" }],
+}
+
+<ExegiaProvider>
+  <CorpusNavigator data={paper}>
+    Your reading content
+  </CorpusNavigator>
+</ExegiaProvider>
+```
+
+Root imports export the same component and atom identities as the focused entry. Jotai remains a peer dependency.
+
+## Data and adapters [#data-and-adapters]
+
+| Preset                  | Available hierarchy                           |
+| ----------------------- | --------------------------------------------- |
+| `bible`, `bookOfMormon` | Book → Chapter → optional Verse               |
+| `quran`                 | Surah → optional Ayah                         |
+| `library`               | Optional Section → Chapter → Page → Paragraph |
+| `booklet`               | Optional Chapter → Page → optional Paragraph  |
+| `paper`                 | Page → optional Paragraph                     |
+
+Presets supply vocabulary, never counts or a database. Provide stable corpus, edition and node IDs; schema-ordered nodes; localized labels; reference tokens; optional aliases; and `direction`. Nodes may omit optional levels. Required intermediate levels cannot be skipped. Custom schemas use ordered `{ id, label, kind, optional }` levels, with `kind` equal to `hierarchy` or `number`.
+
+`referenceResults(data, query)` accepts exact paths such as `John 1:5`, `Alma 32:21`, `112:3`, and `Page 4 Paragraph 2` when those nodes exist. A partial ancestor such as `John 1` is a valid destination. Out-of-bounds inputs return no match; values are never clamped. Display paths derive from labels; stable identity is `{ corpusId, editionId, nodeId }`.
+
+An optional `search(query, signal)` returns text matches. An optional `resolve(anchor, signal)` verifies a jump asynchronously. Returned anchors must belong to supplied nodes in this edition. Respect AbortSignal where possible; the library also rejects obsolete completions. Supply immutable data objects when their content changes. Page/paragraph maps must come from an actual edition or extraction; omit levels when unavailable.
+
+## State and external controls [#state-and-external-controls]
+
+Mount `useCorpusNavigation(options)` once per navigator, or use the block that mounts it for you. Observers and commands use separate hooks:
+
+```tsx
+import { useCorpusNavigationActions, useCorpusNavigationState } from "@exegia/corpora-ui/corpus-navigation"
+
+function RemoteControls() {
+  const state = useCorpusNavigationState("reader")
+  const actions = useCorpusNavigationActions("reader")
+  return <button onClick={actions.openPicker}>Browse from {state.location?.nodeId}</button>
+}
+```
+
+`select` previews; `commit` validates and invokes `onNavigate` once; `cancel` preserves reading position; `returnToPrevious` restores a valid anchor. History defaults to 20 entries (`historyLimit={0}` disables it). Search, draft and overlay state are separate from the committed location. Changing corpus/edition clears incompatible requests and restores an earlier uncontrolled location for that corpus/edition if still valid.
+
+`location={anchor}` or `location={null}` makes the host authoritative. `onNavigate` proposes a location; update the prop to accept it. Until accepted, committed location and history stay unchanged. Cancel permits retry of an unaccepted proposal. Uncontrolled usage accepts `defaultLocation`; changes to a default after mount are ignored.
+
+Generated IDs clean up automatically. An explicit `navigatorId` persists across remounts. After all consumers unmount, call `removeCorpusNavigationInstance(id)` on logout/teardown; call `actions.cancel()` before teardown to abort requests. Separate `ExegiaProvider store={createStore()}` trees isolate even matching IDs. Never add a per-navigator provider.
+
+`corpusNavigationStateAtom(id)` and `corpusNavigationDataAtom(id)` are read-only selectors. Public action atoms are explicitly exported; internal binding/proposal atoms are not part of the public barrel. Action-only hooks do not subscribe to state. Tree owns expansion under `corpus-navigation/{navigatorId}/hierarchy`; its active item projects the shared draft.
+
+## Compositions [#compositions]
+
+| Component          | Required props           | Behavior                                                          |
+| ------------------ | ------------------------ | ----------------------------------------------------------------- |
+| `LocationBar`      | `navigatorId`            | Current ancestors; draft preview and explicit previous/next jumps |
+| `HierarchyPicker`  | `navigatorId`            | Existing Tree; bounded names/filter and independent expansion     |
+| `LocationGrid`     | `navigatorId`, `levelId` | 60 choices per range, direct filtering, arrow/Home/End focus      |
+| `ReferenceCommand` | `navigatorId`            | References before text matches, loading/error/retry               |
+
+`ReferenceCommand` defaults to `shortcut="focused"`; use `"global"` for document-level ownership or `false` to opt out. One matching navigator wins each event; composing events and editable targets are ignored. Base UI owns selection, dialog containment and Escape. Existing semantic tokens, fonts, radii, direction and provider-aware portals are inherited.
+
+
 # Emoji action bar (/composed/emoji-action-bar)
 
 
@@ -3370,6 +3908,10 @@ import { Flowchart } from "@exegia/corpora-ui"
 
   <Card icon="<Component />" title="Filter table" href="/composed/filter-table">
     Status filters over a compact data table.
+  </Card>
+
+  <Card icon="<Component />" title="Table of content" href="/composed/table-of-content">
+    Navigate through a book toc based on the format
   </Card>
 
   <Card icon="<Component />" title="Records table" href="/composed/records-table">
@@ -3716,6 +4258,332 @@ import { StreamingText } from "@exegia/corpora-ui"
 ```
 
 
+# Table of content (/composed/table-of-content)
+
+
+
+
+
+## Canon book grid [#canon-book-grid]
+
+Browse the Old and New Testament books using their OSIS abbreviations. Select a book to open its chapters, then a chapter to open its verses. The highlighted header returns to books; the back button returns one level. Neighbor buttons switch books. The demo uses KJV chapter and verse counts. The search input is a UI preview; it does not filter the books yet.
+
+<Preview />
+
+### Reproduce this preview [#reproduce-this-preview]
+
+Install `@exegia/corpora-ui` with its React and Jotai peers, then use this
+component. If your app already mounts `ExegiaProvider`, keep that provider and
+render only the contents below it.
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { TOC, type TCanonItem } from "@exegia/corpora-ui"
+import { ExegiaProvider } from "@exegia/corpora-ui/state"
+import "@exegia/corpora-ui/index.css"
+
+const books = {
+  OT: [
+    ["Gen", "Genesis"],
+    ["Exod", "Exodus"],
+    ["Lev", "Leviticus"],
+    ["Num", "Numbers"],
+    ["Deut", "Deuteronomy"],
+    ["Josh", "Joshua"],
+    ["Judg", "Judges"],
+    ["Ruth", "Ruth"],
+    ["1Sam", "1 Samuel"],
+    ["2Sam", "2 Samuel"],
+    ["1Kgs", "1 Kings"],
+    ["2Kgs", "2 Kings"],
+    ["1Chr", "1 Chronicles"],
+    ["2Chr", "2 Chronicles"],
+    ["Ezra", "Ezra"],
+    ["Neh", "Nehemiah"],
+    ["Esth", "Esther"],
+    ["Job", "Job"],
+    ["Ps", "Psalms"],
+    ["Prov", "Proverbs"],
+    ["Eccl", "Ecclesiastes"],
+    ["Song", "Song of Solomon"],
+    ["Isa", "Isaiah"],
+    ["Jer", "Jeremiah"],
+    ["Lam", "Lamentations"],
+    ["Ezek", "Ezekiel"],
+    ["Dan", "Daniel"],
+    ["Hos", "Hosea"],
+    ["Joel", "Joel"],
+    ["Amos", "Amos"],
+    ["Obad", "Obadiah"],
+    ["Jonah", "Jonah"],
+    ["Mic", "Micah"],
+    ["Nah", "Nahum"],
+    ["Hab", "Habakkuk"],
+    ["Zeph", "Zephaniah"],
+    ["Hag", "Haggai"],
+    ["Zech", "Zechariah"],
+    ["Mal", "Malachi"],
+  ],
+  NT: [
+    ["Matt", "Matthew"],
+    ["Mark", "Mark"],
+    ["Luke", "Luke"],
+    ["John", "John"],
+    ["Acts", "Acts"],
+    ["Rom", "Romans"],
+    ["1Cor", "1 Corinthians"],
+    ["2Cor", "2 Corinthians"],
+    ["Gal", "Galatians"],
+    ["Eph", "Ephesians"],
+    ["Phil", "Philippians"],
+    ["Col", "Colossians"],
+    ["1Thess", "1 Thessalonians"],
+    ["2Thess", "2 Thessalonians"],
+    ["1Tim", "1 Timothy"],
+    ["2Tim", "2 Timothy"],
+    ["Titus", "Titus"],
+    ["Phlm", "Philemon"],
+    ["Heb", "Hebrews"],
+    ["Jas", "James"],
+    ["1Pet", "1 Peter"],
+    ["2Pet", "2 Peter"],
+    ["1John", "1 John"],
+    ["2John", "2 John"],
+    ["3John", "3 John"],
+    ["Jude", "Jude"],
+    ["Rev", "Revelation"],
+  ],
+} as const
+
+const items: TCanonItem[] = (["OT", "NT"] as const).map((testament) => ({
+  id: testament,
+  label: testament === "OT" ? "Old Testament" : "New Testament",
+  link: `#${testament}-section`,
+  level: 1,
+  type: "section",
+  nodes: books[testament].map(([abbreviation, label]) => ({
+    id: abbreviation,
+    label,
+    abbreviation,
+    link: `#demo-${abbreviation}-book`,
+    level: 2,
+    type: "book",
+    // A short Exodus excerpt; supply your edition’s full hierarchy here.
+    nodes: abbreviation === "Exod" ? [22, 25].map((count, index) => ({
+      id: `Exod-${index + 1}`,
+      label: `Exodus ${index + 1}`,
+      link: `#Exod-${index + 1}-chapter`,
+      type: "chapter",
+      level: 3,
+      number: index + 1,
+      nodes: Array.from({ length: count }, (_, verse) => ({
+        id: `Exod-${index + 1}-${verse + 1}`,
+        label: `Exodus ${index + 1}:${verse + 1}`,
+        link: `#Exod-${index + 1}-${verse + 1}-verse`,
+        type: "verse",
+        level: 4,
+        number: verse + 1,
+      })),
+    })) : undefined,
+  })),
+}))
+
+export default function CanonExample() {
+  const [message, setMessage] = useState("")
+
+  return (
+    <ExegiaProvider>
+      <div className="relative mx-auto w-full max-w-lg p-6">
+        <TOC.Canonical
+          className="h-[32rem]"
+          items={items}
+          onLinkClick={() => {}}
+          contextMenuItems={[
+            {
+              id: "open",
+              label: "Open book",
+              onSelect: (item) => setMessage(`Opened ${String(item.label)}`),
+            },
+            {
+              id: "bookmark",
+              label: "Bookmark book",
+              onSelect: (item) => setMessage(`Bookmarked ${String(item.label)}`),
+            },
+          ]}
+        />
+        <p role="status" className="mt-2 text-sm text-muted-foreground">
+          {message}
+        </p>
+      </div>
+    </ExegiaProvider>
+  )
+}
+```
+
+## Regular tree navigation [#regular-tree-navigation]
+
+Expand the research handbook to explore its sections, chapters, and paragraphs. This example uses the regular TOC tree rows.
+
+<RegularTreePreview />
+
+## Shared canonical state [#shared-canonical-state]
+
+Give `TOC.Canonical` a stable `canonId` to read and update its state elsewhere
+under the same `ExegiaProvider`. Omit the ID for an isolated component instance.
+Tree already supports the equivalent `treeId` API and shares this store.
+
+```tsx
+import { TOC } from "@exegia/corpora-ui"
+import { ExegiaProvider, useCanon } from "@exegia/corpora-ui/state"
+import { createStore } from "jotai"
+
+// Create once per app instance (once per request for SSR).
+const store = createStore()
+
+function ResetCanon() {
+  const { reset } = useCanon("reader")
+  return <button onClick={reset}>Reset navigation</button>
+}
+
+// `items` is your canonical collection.
+<ExegiaProvider store={store}>
+  <TOC.Canonical canonId="reader" items={items} />
+  <ResetCanon />
+</ExegiaProvider>
+```
+
+Every atom below is a stable family keyed by `canonId`, exported from
+`@exegia/corpora-ui/state` with `CanonState` and `CanonProps`.
+
+| Atom                           | Kind      | Value or action argument |
+| ------------------------------ | --------- | ------------------------ |
+| `canonSelectedLinkAtom(id)`    | Derived   | `string \| undefined`    |
+| `canonExpandedIdsAtom(id)`     | Primitive | `ReadonlySet<string>`    |
+| `canonActiveSectionIdAtom(id)` | Primitive | `string \| undefined`    |
+| `canonStateAtom(id)`           | Derived   | `CanonState`             |
+| `selectCanonItemAtom(id)`      | Action    | `TCanonItem`             |
+| `setCanonSectionAtom(id)`      | Action    | `string \| undefined`    |
+| `resetCanonAtom(id)`           | Action    | No argument              |
+
+The `activeLink` prop remains authoritative when supplied. Reset clears owned
+selection and expansion and returns the mounted navigator to its first section;
+it does not override a controlled selection. Selection actions update state;
+navigation callbacks and sound run only for UI interactions.
+
+Named instances persist across remounts. Call `removeCanonInstance(id)` only
+after all consumers of that ID have unmounted. Jotai is already a peer dependency,
+and the package shares atom definitions across its root and state entrypoints.
+
+## Book context menu [#book-context-menu]
+
+Right-click a book in the preview to try its actions. Supply `contextMenuItems`
+as an array, or a function returning actions for the selected book. Each action
+receives the original `TCanonItem`; opening the menu does not select or navigate.
+Omit the prop (or return an empty array) to keep the browser's native menu.
+
+```tsx
+<TOC.Canonical
+  items={items}
+  contextMenuItems={(book) => [
+    {
+      id: "bookmark",
+      label: "Bookmark book",
+      disabled: bookmarkedIds.has(book.id),
+      onSelect: (item) => bookmark(item.id),
+    },
+  ]}
+/>
+```
+
+Actions also accept an `icon` and `variant="destructive"`.
+`CanonContextMenuItem` and `CanonContextMenuItems` are exported from the package.
+
+## Search the regular tree [#search-the-regular-tree]
+
+`TOC.Root` includes a search input that filters labels without changing the
+source items. Matching descendants keep their ancestors and are expanded
+automatically. Matching branches retain their full subtree. Clear the input to
+restore the previous expansion state; an empty result shows “No results found.”
+
+## Compact preview rail [#compact-preview-rail]
+
+<CompactPreviewRail />
+
+`TOC.Compact` uses beUI's [Preview Rail](https://beui.dev/components/motion/preview-rail)
+(MIT). It accepts the same nested items as the regular TOC, including canonical
+items. Every destination appears in document order; shorter ticks indicate deeper
+nodes. Hover or keyboard focus reveals its title, ancestor path, and description.
+
+```tsx
+import { TOC, type TTocItem } from "@exegia/corpora-ui"
+import { useState } from "react"
+
+const items: TTocItem[] = [{
+  id: "intro", label: "Introduction", link: "#intro-section",
+  type: "section", level: 1,
+  nodes: [{
+    id: "sources", label: "Sources", link: "#sources-chapter",
+    type: "chapter", level: 2, description: "Primary texts and editions.",
+  }],
+}]
+
+export function CompactOutline() {
+  const [activeLink, setActiveLink] = useState<TTocItem>(items[0])
+  return <TOC.Compact items={items} activeLink={activeLink} onLinkClick={setActiveLink} />
+}
+```
+
+With `onLinkClick`, your application handles navigation and receives the original
+item. Omit it to follow each item's hash link (on touch, the first tap previews,
+the second follows). Supply `activeLink` to synchronize with the reader.
+
+Use `orientation="horizontal"` for a horizontal rail, `previewSide="before"`
+for previews on the opposite side, or `showPreview={false}` for ticks alone.
+`itemSize` defaults to 24 pixels. Reserve room beside the rail for its floating
+preview; avoid clipping ancestors. Labels include the full ancestor path for
+screen readers. Motion respects the reduced-motion preference.
+
+### Nested canonical navigation [#nested-canonical-navigation]
+
+Supply chapters in each book’s `nodes` and verses in each chapter’s `nodes`.
+Counts come from your data; the component never invents missing chapters or verses.
+The snippet above contains an Exodus excerpt; the live demo includes all KJV books.
+`onLinkClick` receives the original item at every level. Without a callback, only
+leaf selections navigate to their hash. Items without children remain selectable.
+
+`useCanon(canonId)` exposes `browseLink` and `browse(link)` alongside selection.
+Call `browse(undefined)` to return to books without clearing the selected verse.
+Changing testament or calling `reset()` returns to the book grid. Motion respects
+reduced-motion preferences.
+
+Set `className="h-[32rem]"` (or give the parent a fixed height) to constrain the canonical navigator. The Coss ScrollArea scrolls the tiles while the search, tabs, and navigation header stay visible. Without a height constraint, the grid grows with its contents. Missing neighboring books are omitted so the current-book tile fills the available space.
+
+### Reuse the chapter or verse picker [#reuse-the-chapter-or-verse-picker]
+
+`TOC.CanonGrid` (also exported as `CanonGrid`) is the standalone heading, back
+control, and scrollable tile panel. Place it inside a breadcrumb popover and pass
+that book’s chapters or that chapter’s verses. It has no dependency on canonical
+store state; the host controls selection and navigation.
+
+```tsx
+<TOC.CanonGrid
+  className="h-72 w-80 flex-none"
+  title="Verses"
+  items={chapter.nodes ?? []}
+  selectedLink={selectedVerse?.link}
+  onLinkClick={setSelectedVerse}
+  backLabel="Chapters"
+  onBack={showChapters}
+/>
+```
+
+The scroll surface has outer spacing, padded tiles, and a neutral background
+(`dark:bg-neutral-950`). `contextMenuItems` supports the same actions as the full
+canonical navigator. Omit `onBack` to hide the back control.
+
+
 # Tree (/composed/tree)
 
 
@@ -3845,6 +4713,12 @@ Use the controls to explore the component's props.
 | `chapterPopover / renderChapterPopover` | `ReactNode \| (props: ITextPopoverRenderProps) => ReactNode` | —          | Popover opened by clicking the chapter reference. Without it the chapter is a plain link.  |
 | `size`                                  | `"small" \| "medium" \| "large" \| number`                   | `"medium"` | Type scale for the verse. Nested VerseSpan/VerseNote inherit it unless they set their own. |
 
+Spans and notes that carry popover content are keyboard targets
+(`role="button"`, Enter/Space open) and expose `aria-expanded`. The chapter
+stays a plain link: Enter activates it as a link would, and a modifier or
+middle click navigates instead of opening. One popover per verse renders
+whichever part was activated, below it.
+
 ## Example [#example]
 
 <Demo />
@@ -3867,9 +4741,23 @@ import { Verse, VerseNote, VerseSpan } from "@exegia/corpora-ui"
 
 ## Install [#install]
 
+New versions are published on GitHub Packages, which asks for a token even for
+public packages. Create a personal access token (classic) with the
+`read:packages` scope, set it as `GITHUB_TOKEN` in your environment, and add
+this `.npmrc` next to your `package.json`:
+
+```ini
+@exegia:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Keep the token itself out of the file. Then install the package:
+
 ```bash
 bun add @exegia/corpora-ui
 ```
+
+Versions up to 4.0.0 stay on npm.
 
 ## Mount the provider [#mount-the-provider]
 
@@ -4118,6 +5006,10 @@ bun test
   </TabsContent>
 </Tabs>
 
+The package is on GitHub Packages, so
+<a href="`${import.meta.env.BASE_URL}getting-started`">set up its registry</a>
+before you install.
+
 <Cards className="my-4 flex flex-1 flex-row">
   <Card icon="<Rocket />" className="flex-1" title="Getting started" href="/getting-started">
     Install the package, mount `ExegiaProvider`, and render your first
@@ -4160,7 +5052,7 @@ bun test
 
 <div className="pt-6 text-sm text-muted-foreground">
   Every tile above is the real component.{" "}
-  <a href="`${import.meta.env.BASE_URL}composed`">Browse all components →</a>
+  <a href="`${import.meta.env.BASE_URL}composed`">Browse all components →</a>{" · "}<a href="`${import.meta.env.BASE_URL}composed/corpus-navigation`">Corpus navigation</a>
 </div>
 
 <section aria-labelledby="blocks-gallery-heading" className="mt-12">
@@ -4181,52 +5073,3 @@ bun test
     <a href="`${import.meta.env.BASE_URL}blocks`">Browse all blocks →</a>
   </div>
 </section>
-
-
-# Story (/story)
-
-
-
-
-
-Stories are interactive playgrounds generated from a component's TypeScript
-props. Tweak the controls to explore the `Button` atom:
-
-<Preview />
-
-## Write your own [#write-your-own]
-
-Create a `<name>.story.tsx` file in `src/components/stories` and render it from any
-MDX page:
-
-```tsx title="src/components/stories/button.story.tsx"
-"use client"
-
-import { defineStory } from "@/registry/story"
-
-import { Button } from "@/components/ui/button"
-
-export const story = defineStory({
-  Component: Button,
-  args: {
-    initial: {
-      children: "Button",
-      variant: "default",
-      size: "default",
-    },
-  },
-})
-
-export const Preview = story.WithControl
-```
-
-```mdx title="content/my-page.mdx"
-import { Preview } from "@/components/stories/button.story"
-
-<Preview />
-```
-
-The `.story` suffix is required — the Vite plugin only transforms files
-matching `*.story.{js,jsx,ts,tsx}`.
-
-Export the preview component directly from the client story module so Fumapress can render it from server-rendered MDX. Keep callbacks and interactive state in the story.

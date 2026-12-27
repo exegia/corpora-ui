@@ -1,0 +1,1 @@
+import{Xt as e}from"./popupTriggerMap-sXyZLpvY.js";var t=class extends e{setState(e){}update(e){}set(e,t){}notifyAll(){}};export{t};
