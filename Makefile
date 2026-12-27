@@ -42,7 +42,7 @@ pkg_name = node -p "require('./$(REACT_DIR)/package.json').name"
 
 .PHONY: help install serve build preview test typecheck lint format check ci pack consumer-check \
         gpui-gallery gpui-gallery-dev clean distclean pkg-version next-version version-set release-notes \
-        pr-guard pr-types-sync release-pr release-branch delete-branch publish publish-github \
+        pr-guard pr-types-sync release-pr release-branch delete-branch publish \
         tag-release rulesets-apply rulesets-diff \
         churn-info churn-bump bootstrap-lanes promote-pr cut-release \
         sync-lanes cleanup-cycle cleanup-local
@@ -209,24 +209,12 @@ delete-branch: ## Delete a remote branch, tolerating one already gone (env: BRAN
 
 # --- releases ---------------------------------------------------------------
 
-# Bun resolves catalog references before the tarball reaches npm.
+# Bun resolves catalog references before the tarball is published.
 pack: install build ## Write the publishable tarball to dist-pack/
 	mkdir -p dist-pack
 	cd $(REACT_DIR) && $(BUN) pm pack --destination ../dist-pack
 
-publish: ## Publish react/ to npm, skipping a version that is already public
-	@set -eu; \
-	name="$$($(pkg_name))"; version="$$($(pkg_version))"; \
-	if npm view "$$name@$$version" version >/dev/null 2>&1; then \
-	  echo "$$name@$$version is already on npm — skipping"; exit 0; \
-	fi; \
-	mkdir -p dist-pack; \
-	cd $(REACT_DIR) && $(BUN) pm pack --filename ../dist-pack/release.tgz && \
-	npm publish ../dist-pack/release.tgz --provenance --access public
-
-# GitHub Packages requires auth even for reads, so the skip-check relies on the
-# same .npmrc token `npm publish` does. No --provenance: npmjs-only feature.
-publish-github: ## Publish react/ to GitHub Packages, skipping a version already there
+publish: ## Publish react/ to GitHub Packages, skipping a version already there
 	@set -eu; \
 	name="$$($(pkg_name))"; version="$$($(pkg_version))"; \
 	registry=https://npm.pkg.github.com; \
