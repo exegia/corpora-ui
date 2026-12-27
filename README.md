@@ -20,7 +20,7 @@ Full details: [`.github/WORKFLOW.md`](.github/WORKFLOW.md).
 
 ```
 feat/add-tooltip ──PR──> dev ──(daily/manual)──> next ──cut──> release/vX.Y.Z ──PR──> main
-                    (deleted on merge)         (pack)                    (npm + tag)
+                    (deleted on merge)         (pack)                    (package + tag)
 ```
 
 | Flow | What happens |
@@ -29,7 +29,7 @@ feat/add-tooltip ──PR──> dev ──(daily/manual)──> next ──cut�
 | **Promote to next** (22:00 UTC or manual) | Opens `dev` → `next` with a version from line-count churn (`< 100` patch, `100–999` minor, `≥ 1000` major) and auto-merges after CI |
 | Push to `next` | Packs an npm tarball; cuts or refreshes `release/vX.Y.Z`; the draft PR into `main` is opened or updated |
 | `release/vX.Y.Z` → PR to `main` | `guard` also asserts `react/package.json` matches the branch version; `package` uploads the tarball as an artifact |
-| Release PR merged | Publishes to npm with provenance, tags `vX.Y.Z`, publishes a GitHub Release, syncs `main` back into `next` and `dev`, deletes leftover branches |
+| Release PR merged | Publishes to GitHub Packages, tags `vX.Y.Z`, publishes a GitHub Release, syncs `main` back into `next` and `dev`, deletes leftover branches |
 
 Exactly one release branch is in flight at a time. `main` takes PRs only from
 `release/vX.Y.Z`; the ruleset requires the `guard`, `check` and `package`
