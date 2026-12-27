@@ -6,9 +6,23 @@ icon: Rocket
 
 ## Install
 
+New versions are published on GitHub Packages, which asks for a token even for
+public packages. Create a personal access token (classic) with the
+`read:packages` scope, set it as `GITHUB_TOKEN` in your environment, and add
+this `.npmrc` next to your `package.json`:
+
+```ini
+@exegia:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Keep the token itself out of the file. Then install the package:
+
 ```bash
 bun add @exegia/corpora-ui
 ```
+
+Versions up to 4.0.0 stay on npm.
 
 ## Mount the provider
 
