@@ -2,6 +2,8 @@
 @import "tailwind-animations";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/figtree";
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-sans/wght-italic.css";
 
 
 @import 'fumadocs-ui/css/shadcn.css';
@@ -13,6 +15,7 @@
 
 
 @theme {
+  --font-corpus: "Noto Sans Variable", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --default-font-family: "Geist", sans-serif;
 
@@ -23,9 +26,6 @@
 /* fumadocs' theme css re-sets its colors under `.dark`, so the accent is
    set per mode here rather than in @theme. */
 :root {
-  /*--primary: var(--color-amber-600);*/
-  /*--primary-foreground: var(--color-amber-50);*/
-  --ring: var(--color-amber-600);
   --color-fd-primary: var(--color-amber-500);
   --color-fd-primary-foreground: var(--color-amber-50);
   --color-fd-ring: var(--color-amber-600);
@@ -33,10 +33,16 @@
 }
 
 .dark {
-  /*--primary: var(--color-amber-300);*/
-  /*--primary-foreground: var(--color-amber-950);*/
-  --ring: var(--color-amber-300);
   --color-fd-primary: var(--color-amber-300);
   --color-fd-primary-foreground: var(--color-amber-950);
   --color-fd-ring: var(--color-amber-300);
+}
+
+/* The library stylesheet can arrive after the docs stylesheet and its base
+   .flex utility then overrides md:hidden. Keep the docs mobile header hidden
+   alongside the desktop sidebar, independent of stylesheet loading order. */
+@media (width >= 48rem) {
+  #nd-docs-layout > #nd-subnav {
+    display: none;
+  }
 }

@@ -4,6 +4,9 @@
 # CI calls these targets directly; every workflow step is a one-line `make`.
 
 REACT_DIR := react
+GPUI_DIR := gpui
+DX ?= $(HOME)/.cargo/bin/dx
+GPUI_PYTHON ?= python3
 BUN := bun
 
 # `--frozen-lockfile` in CI, a plain install locally.
@@ -38,8 +41,8 @@ pkg_name = node -p "require('./$(REACT_DIR)/package.json').name"
 .DEFAULT_GOAL := help
 
 .PHONY: help install serve build preview test typecheck lint format check ci pack consumer-check \
-        clean distclean pkg-version next-version version-set release-notes \
-        pr-guard pr-types-sync release-pr release-branch delete-branch publish publish-github \
+        gpui-gallery gpui-gallery-dev clean distclean pkg-version next-version version-set release-notes \
+        pr-guard pr-types-sync release-pr release-branch delete-branch publish \
         tag-release rulesets-apply rulesets-diff \
         churn-info churn-bump bootstrap-lanes promote-pr cut-release \
         sync-lanes cleanup-cycle cleanup-local
@@ -81,10 +84,27 @@ consumer-check: ## Build the library and verify its tarball in an isolated React
 	cd $(REACT_DIR) && $(BUN) run check:consumer
 
 clean: ## Remove build output and caches
-	rm -rf $(REACT_DIR)/dist $(REACT_DIR)/dist-lib $(REACT_DIR)/node_modules/.vite dist-pack
+	rm -rf $(REACT_DIR)/dist $(REACT_DIR)/dist-lib $(REACT_DIR)/node_modules/.** dist-pack
 
 distclean: clean ## Also remove node_modules
 	rm -rf $(REACT_DIR)/node_modules
+
+# --- gpui -------------------------------------------------------------------
+
+gpui-gallery: ## Open the GPUI component gallery window
+	cd $(GPUI_DIR) && cargo run -p corpora-ui --example gallery --features glass
+
+gpui-package-check: ## Verify the Rust package as an independent consumer
+	$(GPUI_PYTHON) gpui/scripts/package_check.py
+
+# Serves the `corpora-ui-gallery` package, not `corpora-ui --example gallery`:
+# dx hot-patches every workspace crate except the package it serves, so served
+# as an example the gallery would ignore every edit under crates/corpora-ui/src.
+# DIOXUS_FORCE_ENTRY makes dx launch a fresh copy of the executable each time.
+# Without it macOS kills the app relaunched by a full rebuild (`r`) with
+# "Code Signature Invalid", because dx overwrites the running binary in place.
+gpui-gallery-dev: ## Open the GPUI gallery with Rust hot reload (Dioxus CLI 0.7.10)
+	cd $(GPUI_DIR) && DIOXUS_FORCE_ENTRY=1 "$(DX)" serve --platform desktop --package corpora-ui-gallery --features hot-reload --hot-patch --addr 127.0.0.1 --open false
 
 # --- versions ---------------------------------------------------------------
 
@@ -103,7 +123,12 @@ next-version: ## Print the version after the newest vX.Y.Z tag (BUMP=major|minor
 version-set: ## Write VERSION into react/package.json (env: VERSION)
 	@set -eu; : "$${VERSION:?VERSION is required}"; \
 	(cd $(REACT_DIR) && npm pkg set version="$$VERSION"); \
-	echo "react/package.json is now $$VERSION"
+	echo "react/package.json is now $$VERSION"; \
+	if [ -f CITATION.cff ]; then \
+	  awk -v ver="$$VERSION" -v d="$$(date -u +%Y-%m-%d)" '/^version:/{print "version: " ver; vd=1; next} /^date-released:/{print "date-released: " d; dd=1; next} {print} END{if(!vd)print "version: " ver; if(!dd)print "date-released: " d}' CITATION.cff > CITATION.cff.tmp; \
+	  mv CITATION.cff.tmp CITATION.cff; \
+	  echo "  CITATION.cff is now $$VERSION"; \
+	fi
 
 release-notes: ## Print a markdown changelog for RANGE (default origin/main..HEAD)
 	@git log --no-merges --reverse --pretty='- %s' $(RANGE) | grep . \
@@ -184,24 +209,12 @@ delete-branch: ## Delete a remote branch, tolerating one already gone (env: BRAN
 
 # --- releases ---------------------------------------------------------------
 
-# Bun resolves catalog references before the tarball reaches npm.
+# Bun resolves catalog references before the tarball is published.
 pack: install build ## Write the publishable tarball to dist-pack/
 	mkdir -p dist-pack
 	cd $(REACT_DIR) && $(BUN) pm pack --destination ../dist-pack
 
-publish: ## Publish react/ to npm, skipping a version that is already public
-	@set -eu; \
-	name="$$($(pkg_name))"; version="$$($(pkg_version))"; \
-	if npm view "$$name@$$version" version >/dev/null 2>&1; then \
-	  echo "$$name@$$version is already on npm — skipping"; exit 0; \
-	fi; \
-	mkdir -p dist-pack; \
-	cd $(REACT_DIR) && $(BUN) pm pack --filename ../dist-pack/release.tgz && \
-	npm publish ../dist-pack/release.tgz --provenance --access public
-
-# GitHub Packages requires auth even for reads, so the skip-check relies on the
-# same .npmrc token `npm publish` does. No --provenance: npmjs-only feature.
-publish-github: ## Publish react/ to GitHub Packages, skipping a version already there
+publish: ## Publish react/ to GitHub Packages, skipping a version already there
 	@set -eu; \
 	name="$$($(pkg_name))"; version="$$($(pkg_version))"; \
 	registry=https://npm.pkg.github.com; \
@@ -338,6 +351,7 @@ cut-release: ## Cut or refresh release/v<VERSION> from origin/next (env: VERSION
 	fi; \
 	$(MAKE) -s --no-print-directory version-set VERSION="$$version"; \
 	git add $(REACT_DIR)/package.json; \
+	if [ -f CITATION.cff ]; then git add CITATION.cff; fi; \
 	if git diff --cached --quiet; then \
 	  echo "react/package.json already $$version"; \
 	else \

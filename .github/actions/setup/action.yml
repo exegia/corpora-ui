@@ -8,9 +8,9 @@ runs:
       with:
         bun-version: latest
 
-    # npm is only used for `npm pkg`, `npm pack` and `npm publish` — bun runs
-    # everything else. The registry-url is what writes the .npmrc that
-    # `make publish` authenticates with.
+    # npm is only used for `npm pkg` and `npm publish` — bun runs everything
+    # else. Installs read public npm; the publish workflows point npm at GitHub
+    # Packages just before `make publish`.
     - uses: actions/setup-node@v7
       with:
         node-version: 24

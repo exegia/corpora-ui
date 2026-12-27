@@ -1,4 +1,5 @@
 import { defineConfig } from "fumapress"
+import { rssPlugin } from "fumapress/plugins/rss"
 import { fumadocsMdx } from "fumapress/adapters/mdx"
 import { metaSchema, pageSchema } from "fumapress/adapters/mdx/schema"
 import { defineDocs } from "fumadocs-mdx/macro"
@@ -9,14 +10,26 @@ import { lucideIconsPlugin } from "fumadocs-core/source/plugins/lucide-icons"
 import { Link } from "fumapress/client"
 import { ExegiaProvider } from "./src/lib/state/exegia-provider"
 
-const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000"
+import { SidebarProvider, SidebarTrigger, useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar"
+import { DocsSidebar } from "./src/components/docs/sidebar"
+
+const SITE_URL = process.env.SITE_URL ?? "http://192.168.0.225:4000"
 const RootLayout = createRootLayout()
 
 const DocsLayout = createDocsLayoutPage<typeof config.$context>({
   async render(page) {
     return {
       ...page,
+      layoutProps: {
+        containerProps: {
+          className: "[--fd-layout-width:100%]",
+        },
+        tabMode: "top",
+        slots: { sidebar: { root: DocsSidebar, provider: SidebarProvider, trigger: SidebarTrigger, useSidebar } },
+      },
       pageProps: {
+        className: "max-w-none",
+        full: true,
         tableOfContent: {
           style: "clerk",
         },
@@ -58,6 +71,18 @@ const docs = defineDocs({
 })
 
 const config = defineConfig({
+  mode: "static",
+  plugins: [
+    {
+      name: "pages-metadata",
+      init() {
+        // Fumapress resolves metadata URLs against the origin, including for project sites.
+        const resolveUrl = this.absoluteUrl.bind(this)
+        this.absoluteUrl = (pathname, ...options) =>
+          resolveUrl(`${import.meta.env.BASE_URL}${pathname.replace(/^\//, "")}`, ...options)
+      },
+    },
+  ],
   renderRoot: ({ children, ...props }) => (
     <RootLayout {...props}>
       <ExegiaProvider sound>{children}</ExegiaProvider>
@@ -79,11 +104,9 @@ const config = defineConfig({
   defaultLayoutProps: {
     nav: {
       title: (
-        <span className="inline-flex items-center gap-2">
-          <img src="/logo.svg" alt="" className="size-6" />
-          <span className="font-serif text-xl font-medium tracking-tight">
-            Corpora <span className="font-sans text-xs font-bold text-background px-1 py-[0.5px] rounded bg-foreground uppercase">UI</span>
-          </span>
+        <span className="inline-flex items-center">
+          <img src={`${import.meta.env.BASE_URL}logo-light.svg`} alt="Corpora docs" className="h-9 w-auto dark:hidden" />
+          <img src={`${import.meta.env.BASE_URL}logo-dark.svg`} alt="Corpora docs" className="hidden h-9 w-auto dark:block" />
         </span>
       ),
     },
@@ -105,6 +128,9 @@ const config = defineConfig({
     root() {
       return (
         <>
+          <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="32x32" />
+          <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+          <link rel="alternate" type="application/rss+xml" href={`${import.meta.env.BASE_URL}rss.xml`} />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link
             rel="preconnect"
@@ -121,4 +147,4 @@ const config = defineConfig({
   },
 }).adapters(fumadocsMdx())
 
-export default config
+export default config.plugins(rssPlugin<typeof config.$context>({ alternateLink: false }))

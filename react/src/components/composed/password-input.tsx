@@ -29,10 +29,10 @@ export function getPasswordStrength(password: string): number {
 
 const STRENGTH_COLORS = [
   "bg-border",
-  "bg-red-500",
-  "bg-orange-500",
-  "bg-amber-500",
-  "bg-emerald-500",
+  "bg-strength-1",
+  "bg-strength-2",
+  "bg-strength-3",
+  "bg-strength-4",
 ] as const;
 
 export interface IPasswordInputProps

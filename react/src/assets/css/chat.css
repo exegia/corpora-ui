@@ -3,7 +3,7 @@
 /* Chat surfaces (bubble, composer) — ring + inset depth per theme. */
 :root {
   --chat-ring: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --chat-inset: rgb(0 0 0 / 0.05);
+  --chat-inset: color-mix(in srgb, var(--corpora-shadow) 5%, transparent);
   --chat-inset-shadow: inset 0 2px 8px 5px var(--chat-inset);
   --chat-field: oklch(0.985 0 0);
   --chat-ai-accent-foreground: var(--color-white);
@@ -22,18 +22,33 @@
   --inset-shadow-color-dark: --alpha(var(--color-black) / 10%);
 }
 
+/* Public chat aliases follow the shared semantic roles in each appearance. */
+:root, .dark {
+  --bg-page: var(--background);
+  --surface-card: var(--card);
+  --surface-bubble-sender: var(--bubble-sender);
+  --surface-bubble-recipient: var(--bubble-recipient);
+  --border-default: var(--border);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --overlay-scrim: var(--overlay);
+  --brand: var(--brand-corpora);
+  --semantic-success: var(--success);
+  --semantic-warning: var(--warning);
+  --semantic-danger: var(--destructive);
+  --semantic-info: var(--info);
+  --chart-series-1: var(--chart-1);
+  --chart-series-2: var(--chart-2);
+  --chart-series-3: var(--chart-3);
+  --chart-series-4: var(--chart-4);
+  --chart-series-5: var(--chart-5);
+}
+
 /* Exegia chat tokens — one variable per Sketch swatch (`exegia-ui`, Light / … and Dark / …). */
 :root {
-  --bg-page: #f4f4f5;
-  --surface-card: #ffffff;
   --surface-subtle: #0000000f;
   --surface-canvas: #fafafa;
   --surface-code: #f7f7f8;
-  --surface-bubble-sender: #262626;
-  --surface-bubble-recipient: #ececed;
-  --border-default: #00000020;
-  --text-primary: #1a1a1a;
-  --text-secondary: #6b6b6b;
   --text-muted: #9a9a9a;
   --text-inverse: #f2f2f2;
   --accent-default: #a153ff;
@@ -41,26 +56,15 @@
   --accent-text: #6b21c9;
   --link: #3b2faf;
   --icon: #4a4a4a;
-  --overlay-scrim: #00000099;
   --overlay-on-media: #ffffff;
-  --brand: #f7b500;
   --chart-grid: #00000012;
   --chart-area-fill: #a153ff2e;
   --code-keyword: #3b6ff5;
   --code-string: #25a878;
-  --semantic-success: #25a878;
-  --semantic-success-subtle: #25a8781f;
-  --semantic-warning: #f09a2f;
-  --semantic-warning-subtle: #f09a2f1f;
-  --semantic-danger: #e5484d;
-  --semantic-danger-subtle: #e5484d1f;
-  --semantic-info: #3b82f6;
-  --semantic-info-subtle: #3b82f61f;
-  --chart-series-1: #a153ff;
-  --chart-series-2: #f7b500;
-  --chart-series-3: #3b82f6;
-  --chart-series-4: #25a878;
-  --chart-series-5: #f26d5b;
+  --semantic-success-subtle: color-mix(in srgb, var(--success) 12%, transparent);
+  --semantic-warning-subtle: color-mix(in srgb, var(--warning) 12%, transparent);
+  --semantic-danger-subtle: color-mix(in srgb, var(--destructive) 12%, transparent);
+  --semantic-info-subtle: color-mix(in srgb, var(--info) 12%, transparent);
   --tag-amber-text: #c98b2a;
   --tag-amber-fill: #f9eede;
   --tag-amber-border: #f4dfc0;
@@ -75,16 +79,9 @@
   --tag-green-border: #c6ebd9;
 }
 .dark {
-  --bg-page: #2c2c2c;
-  --surface-card: #252525;
   --surface-subtle: #ffffff14;
   --surface-canvas: #1f1f1f;
   --surface-code: #1b1b1b;
-  --surface-bubble-sender: #efefef;
-  --surface-bubble-recipient: #262626;
-  --border-default: #ffffff1f;
-  --text-primary: #f2f2f2;
-  --text-secondary: #b3b3b3;
   --text-muted: #808080;
   --text-inverse: #181818;
   --accent-default: #b171ff;
@@ -92,26 +89,15 @@
   --accent-text: #d4b5ff;
   --link: #9d94ff;
   --icon: #d0d0d0;
-  --overlay-scrim: #00000099;
   --overlay-on-media: #ffffff;
-  --brand: #f7b500;
   --chart-grid: #ffffff14;
   --chart-area-fill: #b171ff33;
   --code-keyword: #8ab4ff;
   --code-string: #3fc48f;
-  --semantic-success: #3fc48f;
-  --semantic-success-subtle: #3fc48f33;
-  --semantic-warning: #f5ad4f;
-  --semantic-warning-subtle: #f5ad4f33;
-  --semantic-danger: #f26b6f;
-  --semantic-danger-subtle: #f26b6f33;
-  --semantic-info: #6aa1ff;
-  --semantic-info-subtle: #6aa1ff33;
-  --chart-series-1: #b171ff;
-  --chart-series-2: #f7b500;
-  --chart-series-3: #6aa1ff;
-  --chart-series-4: #3fc48f;
-  --chart-series-5: #ff8a7a;
+  --semantic-success-subtle: color-mix(in srgb, var(--success) 20%, transparent);
+  --semantic-warning-subtle: color-mix(in srgb, var(--warning) 20%, transparent);
+  --semantic-danger-subtle: color-mix(in srgb, var(--destructive) 20%, transparent);
+  --semantic-info-subtle: color-mix(in srgb, var(--info) 20%, transparent);
   --tag-amber-text: #f2c063;
   --tag-amber-fill: #f2c06326;
   --tag-amber-border: #f2c06359;
@@ -200,9 +186,9 @@
   --radius-control: 8px;
   --radius-card: 10px;
   --shadow-hairline: 0 0 0 1px var(--line);
-  --shadow-btn: 0 0 0 1px var(--line-strong), 0 1px 2px rgb(0 0 0 / 0.05);
-  --shadow-card: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.05), 0 2px 6px rgb(0 0 0 / 0.04);
-  --shadow-raised: 0 0 0 1px var(--line), 0 2px 10px rgb(0 0 0 / 0.08);
+  --shadow-btn: 0 0 0 1px var(--line-strong), 0 1px 2px color-mix(in srgb, var(--corpora-shadow) 5%, transparent);
+  --shadow-card: 0 0 0 1px var(--line), 0 1px 2px color-mix(in srgb, var(--corpora-shadow) 5%, transparent), 0 2px 6px color-mix(in srgb, var(--corpora-shadow) 4%, transparent);
+  --shadow-raised: 0 0 0 1px var(--line), 0 2px 10px color-mix(in srgb, var(--corpora-shadow) 8%, transparent);
 }
 
 @theme inline {

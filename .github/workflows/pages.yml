@@ -1,0 +1,55 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun install --frozen-lockfile && bun run build:docs
+        working-directory: react
+        env:
+          SITE_URL: https://exegia.github.io/corpora-ui
+          PAGES_BASE_PATH: /corpora-ui/
+      - name: Authorize the publication commit
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        id: publisher
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          permission-contents: write
+      # Plain git instead of a third-party deploy action: the repository allows only
+      # GitHub-owned, verified and listed actions, and an unlisted one fails at startup.
+      # The gh-pages branch becomes an exact copy of react/dist/public.
+      - name: Publish the static site
+        env:
+          TOKEN: ${{ steps.publisher.outputs.token }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --bare --depth 1 --branch gh-pages \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/gh-pages"
+          export GIT_DIR="$RUNNER_TEMP/gh-pages" GIT_WORK_TREE="$PWD/react/dist/public"
+          git add --all
+          if git diff --cached --quiet; then
+            echo "gh-pages already matches react/dist/public"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Publish ${GITHUB_SHA}"
+          git push --quiet origin gh-pages

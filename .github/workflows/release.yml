@@ -37,11 +37,10 @@ jobs:
       && github.event.pull_request.merged == true
       && startsWith(github.head_ref, 'release/v')
     runs-on: ubuntu-latest
-    # NPM_TOKEN lives in this environment.
     environment: production
     permissions:
       contents: write # create the tag and the GitHub Release
-      id-token: write # npm provenance
+      packages: write # publish to GitHub Packages
     steps:
       - uses: actions/checkout@v7
         with:
@@ -52,9 +51,17 @@ jobs:
 
       - run: make install build
 
-      - name: Publish to npm
+      # Only now is @exegia pointed at GitHub Packages. The install above has
+      # to read the scope from public npm, where @exegia/specular lives.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@exegia'
+
+      - name: Publish to GitHub Packages
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
         run: make publish
 
       - name: Tag and release

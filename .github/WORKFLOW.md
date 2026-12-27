@@ -9,8 +9,8 @@ Release branches are temporary and versioned.
 ```
 
 Same model as [corpora-web](https://github.com/exegia/corpora-web). This repo
-ships as an npm package: where corpora-web deploys to Vercel, `main` here
-publishes `@exegia/corpora-ui` with provenance.
+ships as a package: where corpora-web deploys to Vercel, `main` here publishes
+`@exegia/corpora-ui` to GitHub Packages.
 
 ## Feature branches
 
@@ -70,8 +70,8 @@ would have failed after the merge, on protected `main`.
 
 ## `main`
 
-No direct pushes; PRs only from `release/vX.Y.Z`. Merging one publishes to npm
-with provenance, creates the `vX.Y.Z` tag and GitHub Release, deletes the
+No direct pushes; PRs only from `release/vX.Y.Z`. Merging one publishes to
+GitHub Packages, creates the `vX.Y.Z` tag and GitHub Release, deletes the
 release branch, then opens PRs that merge `main` back into `next` and `dev` and
 deletes leftover remote feature / `release/v*` heads.
 
@@ -85,9 +85,8 @@ It does **not** cut the next release branch. That waits for the next promote.
 | `promote.yml`                 | 22:00 UTC daily / manual   | bootstrap lanes, open `dev` → `next` PR, auto-merge      |
 | `next.yml`                    | push to `next`             | pack tarball, cut/refresh `release/v*`                   |
 | `pr-merged.yml`               | push to `release/v*`       | upsert the draft release PR into `main`                  |
-| `release.yml`                 | PR merged into `main`      | publish to npm, tag, sync lanes, cleanup                 |
-| `publish-github-packages.yml` | PR merged into `main`      | mirror the release to GitHub Packages                    |
-| `opencode.yml`                | `/oc` comment              | repo-specific agent trigger                              |
+| `release.yml`                 | PR merged into `main`      | publish to GitHub Packages, tag, sync lanes, cleanup     |
+| `publish-github-packages.yml` | manual                     | retry a failed publish of the version on `main`          |
 
 Every step is a `make` target, so anything CI does can be reproduced locally.
 
@@ -126,8 +125,8 @@ make rulesets-diff                 # rulesets GitHub actually has
 make rulesets-apply                # push .github/rulesets/*.json
 ```
 
-`make publish` and `make tag-release` are idempotent — a version already on npm
-or a tag already released is skipped, not an error. `make rulesets-apply`
+`make publish` and `make tag-release` are idempotent — a version already
+published or a tag already released is skipped, not an error. `make rulesets-apply`
 matches by `.name`, so the file must keep the name of the ruleset already on
 GitHub (`main-no-direct-push`, `Protect dev branch`, `Protect next branch`) or
 a second one is created alongside it.
@@ -139,9 +138,11 @@ PRs use `gh pr merge --auto`.
 
 | Name                                               | Where            | Used by                  |
 |----------------------------------------------------|------------------|--------------------------|
-| `NPM_TOKEN`                                        | `production` env | `release.yml` publish    |
 | `AUTOMATION_APP_ID` / `AUTOMATION_APP_PRIVATE_KEY` | repository       | opening PRs and branches |
 | `CLAUDE_CODE_OAUTH_TOKEN`                          | repository       | the AI review (optional) |
+
+Publishing needs no secret: the run's own `GITHUB_TOKEN` has `packages: write`.
+Versions up to 4.0.0 are on npm; nothing newer goes there.
 
 Without `CLAUDE_CODE_OAUTH_TOKEN` the review job skips with a note in the job
 summary rather than failing. The automation App is **not** optional —

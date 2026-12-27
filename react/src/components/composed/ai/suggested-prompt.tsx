@@ -55,7 +55,7 @@ export function SuggestedPrompt({
     >
       <Sparkle
         aria-hidden="true"
-        className="size-3.5 shrink-0 fill-violet-500/30 stroke-[1.5] stroke-violet-600 dark:fill-violet-400/20 dark:stroke-violet-400"
+        className="size-3.5 shrink-0 fill-agent/30 stroke-[1.5] stroke-agent dark:fill-agent/20"
       />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <Plus

@@ -355,7 +355,7 @@ describe("ProfileCardBlock", () => {
         user={{ ...USER, presence: "online" }}
       />
     )
-    expect(badge()?.classList.contains("bg-text-secondary")).toBe(true)
+    expect(badge()?.classList.contains("bg-muted-foreground")).toBe(true)
     rerender(<ProfileCardBlock user={USER} />)
     expect(badge()).toBeNull()
   })

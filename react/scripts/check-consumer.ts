@@ -61,6 +61,17 @@ try {
       )
     }
   }
+  // GitHub Packages serves the whole @exegia scope to consumers, so a runtime
+  // dependency published only on npm would make the package uninstallable.
+  assert.deepEqual(
+    Object.keys({
+      ...packed.dependencies,
+      ...packed.peerDependencies,
+      ...packed.optionalDependencies,
+    }).filter((name) => name.startsWith("@exegia/")),
+    [],
+    "Bundle @exegia packages instead of depending on them"
+  )
   for (const exported of Object.values(packed.exports)) {
     const targets =
       typeof exported === "string"
@@ -114,6 +125,10 @@ try {
     entries.includes("package/dist-lib/EVILCHARTS-LICENSE.txt"),
     "Missing EvilCharts notice"
   )
+  assert(
+    entries.includes("package/dist-lib/SPECULAR-LICENSE.txt"),
+    "Missing Specular notice"
+  )
 
   const example = path.join(root, "examples/consumer")
   for (const file of [
@@ -156,13 +171,16 @@ try {
       for (const entry of Object.keys(manifest.default.exports).filter(path => path.startsWith("./ui/"))) {
         const focused = await import("@exegia/corpora-ui" + entry.slice(1));
         for (const [name, value] of Object.entries(focused)) {
-          assert.strictEqual(root.UI[name], value, entry + ": duplicate or missing UI export " + name);
+          const rootName = name === "Avatar" ? "AvatarRoot"
+            : entry === "./ui/breadcrumb" && name === "default" ? "Breadcrumb"
+            : name;
+          assert.strictEqual(root[rootName], value, entry + ": duplicate or missing UI export " + name);
         }
       }
-      for (const entry of ["button", "card", "input", "label", "state", "overlays", "shell", "scaffold"]) {
+      for (const entry of ["button", "card", "input", "label", "state", "overlays", "shell", "scaffold", "toc", "reader"]) {
         const focused = await import("@exegia/corpora-ui/" + entry);
         for (const [name, value] of Object.entries(focused)) {
-          const rootName = entry === "shell" && name === "default" ? "ShellLayout" : name;
+          const rootName = entry === "shell" && name === "default" ? "ShellLayout" : entry === "toc" && name === "default" ? "TOC" : name;
           assert.strictEqual(root[rootName], value, entry + ": duplicate or missing " + name);
         }
       }

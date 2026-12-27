@@ -26,7 +26,7 @@ export default function AttachmentDemo(): React.ReactElement {
         variant={variant}
         title="Chat attachments.png"
         meta="PNG · component reference"
-        src="/images/chat-attachments-dark.png"
+        src={`${import.meta.env.BASE_URL}images/chat-attachments-dark.png`}
         onRemove={remove}
       />
       <Attachment
