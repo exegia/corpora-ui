@@ -67,6 +67,13 @@ export default defineConfig({
           ),
           path.resolve(import.meta.dirname, "dist-lib/EVILCHARTS-LICENSE.txt")
         )
+        await copyFile(
+          path.resolve(
+            import.meta.dirname,
+            "node_modules/@exegia/specular/LICENSE"
+          ),
+          path.resolve(import.meta.dirname, "dist-lib/SPECULAR-LICENSE.txt")
+        )
       },
     }),
   ],
@@ -339,9 +346,14 @@ export default defineConfig({
     },
     rolldownOptions: {
       // Externalize every bare import (react, motion, cuelume, …); only
-      // relative/absolute paths and the "@/" alias are bundled.
+      // relative/absolute paths, the "@/" alias and Specular are bundled.
+      // Consumers map the whole @exegia scope to GitHub Packages, and Specular
+      // is published only on npm, so an @exegia dependency could not install.
       external: (id) =>
-        !id.startsWith(".") && !path.isAbsolute(id) && !id.startsWith("@/"),
+        !id.startsWith(".") &&
+        !path.isAbsolute(id) &&
+        !id.startsWith("@/") &&
+        !id.startsWith("@exegia/specular"),
     },
   },
 })

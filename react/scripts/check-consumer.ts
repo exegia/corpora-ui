@@ -61,6 +61,17 @@ try {
       )
     }
   }
+  // GitHub Packages serves the whole @exegia scope to consumers, so a runtime
+  // dependency published only on npm would make the package uninstallable.
+  assert.deepEqual(
+    Object.keys({
+      ...packed.dependencies,
+      ...packed.peerDependencies,
+      ...packed.optionalDependencies,
+    }).filter((name) => name.startsWith("@exegia/")),
+    [],
+    "Bundle @exegia packages instead of depending on them"
+  )
   for (const exported of Object.values(packed.exports)) {
     const targets =
       typeof exported === "string"
@@ -113,6 +124,10 @@ try {
   assert(
     entries.includes("package/dist-lib/EVILCHARTS-LICENSE.txt"),
     "Missing EvilCharts notice"
+  )
+  assert(
+    entries.includes("package/dist-lib/SPECULAR-LICENSE.txt"),
+    "Missing Specular notice"
   )
 
   const example = path.join(root, "examples/consumer")
