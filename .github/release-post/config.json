@@ -1,0 +1,12 @@
+{
+  "project": "Corpora UI",
+  "about": "the component library of Corpora, my graph-based study platform for annotated texts",
+  "tags": [
+    "corpora",
+    "react"
+  ],
+  "image": {
+    "page": "https://exegia.github.io/corpora-ui/",
+    "waitSeconds": 60
+  }
+}
